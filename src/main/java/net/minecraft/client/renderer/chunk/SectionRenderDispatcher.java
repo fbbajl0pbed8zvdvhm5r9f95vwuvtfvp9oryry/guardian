@@ -29,6 +29,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Util;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
@@ -185,15 +186,29 @@ public class SectionRenderDispatcher {
         final BlockPos.MutableBlockPos renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
         private boolean playerChanged;
         private long uploadedTime;
+        private long fadeDuration;
+        private boolean wasPreviouslyEmpty;
 
         public RenderSection(final int i, final long l) {
             this.index = i;
             this.setSectionNode(l);
         }
 
-        public float getVisibility(long l, long m) {
-            long n = l - this.uploadedTime;
-            return n >= m ? 1.0F : (float)n / (float)m;
+        public float getVisibility(long l) {
+            long m = l - this.uploadedTime;
+            return m >= this.fadeDuration ? 1.0F : (float)m / (float)this.fadeDuration;
+        }
+
+        public void setFadeDuration(long l) {
+            this.fadeDuration = l;
+        }
+
+        public void setWasPreviouslyEmpty(boolean bl) {
+            this.wasPreviouslyEmpty = bl;
+        }
+
+        public boolean wasPreviouslyEmpty() {
+            return this.wasPreviouslyEmpty;
         }
 
         private boolean doesChunkExistAt(long l) {
@@ -228,7 +243,7 @@ public class SectionRenderDispatcher {
                     }
 
                     if (this.uploadedTime == 0L) {
-                        this.uploadedTime = System.currentTimeMillis();
+                        this.uploadedTime = Util.getMillis();
                     }
                 }), SectionRenderDispatcher.this.mainThreadUploadExecutor);
             }
@@ -269,6 +284,7 @@ public class SectionRenderDispatcher {
             this.sectionMesh.getAndSet(CompiledSectionMesh.UNCOMPILED).close();
             this.dirty = true;
             this.uploadedTime = 0L;
+            this.wasPreviouslyEmpty = false;
         }
 
         public BlockPos getRenderOrigin() {

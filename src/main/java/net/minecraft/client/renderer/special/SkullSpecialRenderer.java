@@ -12,7 +12,7 @@ import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.SkullBlock;
 import org.joml.Vector3f;
@@ -48,11 +48,11 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(SkullBlock.Type kind, Optional<ResourceLocation> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(SkullBlock.Type kind, Optional<Identifier> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<SkullSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     SkullBlock.Type.CODEC.fieldOf("kind").forGetter(SkullSpecialRenderer.Unbaked::kind),
-                    ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride),
+                    Identifier.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride),
                     Codec.FLOAT.optionalFieldOf("animation", 0.0F).forGetter(SkullSpecialRenderer.Unbaked::animation)
                 )
                 .apply(instance, SkullSpecialRenderer.Unbaked::new)
@@ -70,14 +70,14 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
         @Override
         public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
             SkullModelBase skullModelBase = SkullBlockRenderer.createModel(bakingContext.entityModelSet(), this.kind);
-            ResourceLocation resourceLocation = this.textureOverride
-                .<ResourceLocation>map(resourceLocationx -> resourceLocationx.withPath(string -> "textures/entity/" + string + ".png"))
+            Identifier identifier = this.textureOverride
+                .<Identifier>map(identifierx -> identifierx.withPath(string -> "textures/entity/" + string + ".png"))
                 .orElse(null);
             if (skullModelBase == null) {
                 return null;
             }
 
-            RenderType renderType = SkullBlockRenderer.getSkullRenderType(this.kind, resourceLocation);
+            RenderType renderType = SkullBlockRenderer.getSkullRenderType(this.kind, identifier);
             return new SkullSpecialRenderer(skullModelBase, this.animation, renderType);
         }
     }

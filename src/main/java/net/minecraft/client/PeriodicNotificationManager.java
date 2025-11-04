@@ -19,13 +19,13 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.StrictJsonParser;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -48,13 +48,13 @@ public class PeriodicNotificationManager
             .listOf()
     );
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final ResourceLocation notifications;
+    private final Identifier notifications;
     private final Object2BooleanFunction<String> selector;
     private @Nullable Timer timer;
     private PeriodicNotificationManager.@Nullable NotificationTask notificationTask;
 
-    public PeriodicNotificationManager(ResourceLocation resourceLocation, Object2BooleanFunction<String> object2BooleanFunction) {
-        this.notifications = resourceLocation;
+    public PeriodicNotificationManager(Identifier identifier, Object2BooleanFunction<String> object2BooleanFunction) {
+        this.notifications = identifier;
         this.selector = object2BooleanFunction;
     }
 

@@ -9,8 +9,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ClampedNormalFloat;
@@ -122,25 +122,25 @@ public class CaveFeatures {
         HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
         HolderGetter<StructureProcessorList> holderGetter2 = bootstrapContext.lookup(Registries.PROCESSOR_LIST);
         FeatureUtils.register(bootstrapContext, MONSTER_ROOM, Feature.MONSTER_ROOM);
-        List<ResourceLocation> list = List.of(
-            ResourceLocation.withDefaultNamespace("fossil/spine_1"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_2"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_3"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_4"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_1"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_2"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_3"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_4")
+        List<Identifier> list = List.of(
+            Identifier.withDefaultNamespace("fossil/spine_1"),
+            Identifier.withDefaultNamespace("fossil/spine_2"),
+            Identifier.withDefaultNamespace("fossil/spine_3"),
+            Identifier.withDefaultNamespace("fossil/spine_4"),
+            Identifier.withDefaultNamespace("fossil/skull_1"),
+            Identifier.withDefaultNamespace("fossil/skull_2"),
+            Identifier.withDefaultNamespace("fossil/skull_3"),
+            Identifier.withDefaultNamespace("fossil/skull_4")
         );
-        List<ResourceLocation> list2 = List.of(
-            ResourceLocation.withDefaultNamespace("fossil/spine_1_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_2_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_3_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_4_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_1_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_2_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_3_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_4_coal")
+        List<Identifier> list2 = List.of(
+            Identifier.withDefaultNamespace("fossil/spine_1_coal"),
+            Identifier.withDefaultNamespace("fossil/spine_2_coal"),
+            Identifier.withDefaultNamespace("fossil/spine_3_coal"),
+            Identifier.withDefaultNamespace("fossil/spine_4_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_1_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_2_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_3_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_4_coal")
         );
         Holder<StructureProcessorList> holder = holderGetter2.getOrThrow(ProcessorLists.FOSSIL_ROT);
         FeatureUtils.register(

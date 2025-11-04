@@ -1,6 +1,6 @@
 package net.minecraft.world.inventory;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -11,9 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class HorseInventoryMenu extends AbstractContainerMenu {
-    private static final ResourceLocation SADDLE_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/saddle");
-    private static final ResourceLocation LLAMA_ARMOR_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/llama_armor");
-    private static final ResourceLocation ARMOR_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/horse_armor");
+    private static final Identifier SADDLE_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/saddle");
+    private static final Identifier LLAMA_ARMOR_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/llama_armor");
+    private static final Identifier ARMOR_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/horse_armor");
     private final Container horseContainer;
     private final AbstractHorse horse;
     private static final int SLOT_SADDLE = 0;
@@ -33,9 +33,9 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
             }
         });
         final boolean bl = abstractHorse instanceof Llama;
-        ResourceLocation resourceLocation = bl ? LLAMA_ARMOR_SLOT_SPRITE : ARMOR_SLOT_SPRITE;
+        Identifier identifier = bl ? LLAMA_ARMOR_SLOT_SPRITE : ARMOR_SLOT_SPRITE;
         Container container3 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.BODY);
-        this.addSlot(new ArmorSlot(container3, abstractHorse, EquipmentSlot.BODY, 0, 8, 36, resourceLocation) {
+        this.addSlot(new ArmorSlot(container3, abstractHorse, EquipmentSlot.BODY, 0, 8, 36, identifier) {
             @Override
             public boolean isActive() {
                 return abstractHorse.canUseSlot(EquipmentSlot.BODY) && (abstractHorse.getType().is(EntityTypeTags.CAN_WEAR_HORSE_ARMOR) || bl);

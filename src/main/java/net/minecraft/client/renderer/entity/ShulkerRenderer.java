@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.item.DyeColor;
@@ -19,13 +19,13 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerRenderState, ShulkerModel> {
-    private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION
+    private static final Identifier DEFAULT_TEXTURE_LOCATION = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION
         .texture()
         .withPath(string -> "textures/" + string + ".png");
-    private static final ResourceLocation[] TEXTURE_LOCATION = Sheets.SHULKER_TEXTURE_LOCATION
+    private static final Identifier[] TEXTURE_LOCATION = Sheets.SHULKER_TEXTURE_LOCATION
         .stream()
         .map(material -> material.texture().withPath(string -> "textures/" + string + ".png"))
-        .toArray(ResourceLocation[]::new);
+        .toArray(Identifier[]::new);
 
     public ShulkerRenderer(EntityRendererProvider.Context context) {
         super(context, new ShulkerModel(context.bakeLayer(ModelLayers.SHULKER)), 0.0F);
@@ -52,7 +52,7 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerRenderState, Sh
         return frustum.isVisible(new AABB(vec3.x, vec3.y + g, vec3.z, vec32.x, vec32.y + g, vec32.z).inflate(h, g, h));
     }
 
-    public ResourceLocation getTextureLocation(ShulkerRenderState shulkerRenderState) {
+    public Identifier getTextureLocation(ShulkerRenderState shulkerRenderState) {
         return getTextureLocation(shulkerRenderState.color);
     }
 
@@ -70,7 +70,7 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerRenderState, Sh
         shulkerRenderState.attachFace = shulker.getAttachFace();
     }
 
-    public static ResourceLocation getTextureLocation(@Nullable DyeColor dyeColor) {
+    public static Identifier getTextureLocation(@Nullable DyeColor dyeColor) {
         return dyeColor == null ? DEFAULT_TEXTURE_LOCATION : TEXTURE_LOCATION[dyeColor.getId()];
     }
 

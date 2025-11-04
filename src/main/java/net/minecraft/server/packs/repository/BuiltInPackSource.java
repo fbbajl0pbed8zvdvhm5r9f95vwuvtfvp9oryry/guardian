@@ -10,7 +10,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -27,15 +27,13 @@ public abstract class BuiltInPackSource implements RepositorySource {
     public static final KnownPack CORE_PACK_INFO = KnownPack.vanilla("core");
     private final PackType packType;
     private final VanillaPackResources vanillaPack;
-    private final ResourceLocation packDir;
+    private final Identifier packDir;
     private final DirectoryValidator validator;
 
-    public BuiltInPackSource(
-        PackType packType, VanillaPackResources vanillaPackResources, ResourceLocation resourceLocation, DirectoryValidator directoryValidator
-    ) {
+    public BuiltInPackSource(PackType packType, VanillaPackResources vanillaPackResources, Identifier identifier, DirectoryValidator directoryValidator) {
         this.packType = packType;
         this.vanillaPack = vanillaPackResources;
-        this.packDir = resourceLocation;
+        this.packDir = identifier;
         this.validator = directoryValidator;
     }
 

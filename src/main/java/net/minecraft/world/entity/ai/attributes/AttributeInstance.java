@@ -14,16 +14,14 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class AttributeInstance {
     private final Holder<Attribute> attribute;
-    private final Map<AttributeModifier.Operation, Map<ResourceLocation, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(
-        AttributeModifier.Operation.class
-    );
-    private final Map<ResourceLocation, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
-    private final Map<ResourceLocation, AttributeModifier> permanentModifiers = new Object2ObjectArrayMap<>();
+    private final Map<AttributeModifier.Operation, Map<Identifier, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(AttributeModifier.Operation.class);
+    private final Map<Identifier, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
+    private final Map<Identifier, AttributeModifier> permanentModifiers = new Object2ObjectArrayMap<>();
     private double baseValue;
     private boolean dirty = true;
     private double cachedValue;
@@ -51,7 +49,7 @@ public class AttributeInstance {
     }
 
     @VisibleForTesting
-    Map<ResourceLocation, AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
+    Map<Identifier, AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
         return this.modifiersByOperation.computeIfAbsent(operation, operationx -> new Object2ObjectOpenHashMap<>());
     }
 
@@ -63,12 +61,12 @@ public class AttributeInstance {
         return ImmutableSet.copyOf(this.permanentModifiers.values());
     }
 
-    public @Nullable AttributeModifier getModifier(ResourceLocation resourceLocation) {
-        return this.modifierById.get(resourceLocation);
+    public @Nullable AttributeModifier getModifier(Identifier identifier) {
+        return this.modifierById.get(identifier);
     }
 
-    public boolean hasModifier(ResourceLocation resourceLocation) {
-        return this.modifierById.get(resourceLocation) != null;
+    public boolean hasModifier(Identifier identifier) {
+        return this.modifierById.get(identifier) != null;
     }
 
     private void addModifier(AttributeModifier attributeModifier) {
@@ -119,14 +117,14 @@ public class AttributeInstance {
         this.removeModifier(attributeModifier.id());
     }
 
-    public boolean removeModifier(ResourceLocation resourceLocation) {
-        AttributeModifier attributeModifier = this.modifierById.remove(resourceLocation);
+    public boolean removeModifier(Identifier identifier) {
+        AttributeModifier attributeModifier = this.modifierById.remove(identifier);
         if (attributeModifier == null) {
             return false;
         }
 
-        this.getModifiers(attributeModifier.operation()).remove(resourceLocation);
-        this.permanentModifiers.remove(resourceLocation);
+        this.getModifiers(attributeModifier.operation()).remove(identifier);
+        this.permanentModifiers.remove(identifier);
         this.setDirty();
         return true;
     }
@@ -178,7 +176,7 @@ public class AttributeInstance {
         this.permanentModifiers.putAll(attributeInstance.permanentModifiers);
         this.modifiersByOperation.clear();
         attributeInstance.modifiersByOperation
-            .forEach((operation, map) -> this.getModifiers(operation).putAll((Map<? extends ResourceLocation, ? extends AttributeModifier>)map));
+            .forEach((operation, map) -> this.getModifiers(operation).putAll((Map<? extends Identifier, ? extends AttributeModifier>)map));
         this.setDirty();
     }
 

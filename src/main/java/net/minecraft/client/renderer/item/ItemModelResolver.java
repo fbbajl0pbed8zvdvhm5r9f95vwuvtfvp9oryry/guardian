@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelResolver {
-    private final Function<ResourceLocation, ItemModel> modelGetter;
-    private final Function<ResourceLocation, ClientItem.Properties> clientProperties;
+    private final Function<Identifier, ItemModel> modelGetter;
+    private final Function<Identifier, ClientItem.Properties> clientProperties;
 
     public ItemModelResolver(ModelManager modelManager) {
         this.modelGetter = modelManager::getItemModel;
@@ -60,23 +60,23 @@ public class ItemModelResolver {
         @Nullable ItemOwner itemOwner,
         int i
     ) {
-        ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
-        if (resourceLocation != null) {
-            itemStackRenderState.setOversizedInGui(this.clientProperties.apply(resourceLocation).oversizedInGui());
+        Identifier identifier = itemStack.get(DataComponents.ITEM_MODEL);
+        if (identifier != null) {
+            itemStackRenderState.setOversizedInGui(this.clientProperties.apply(identifier).oversizedInGui());
             this.modelGetter
-                .apply(resourceLocation)
+                .apply(identifier)
                 .update(itemStackRenderState, itemStack, this, itemDisplayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, itemOwner, i);
         }
     }
 
     public boolean shouldPlaySwapAnimation(ItemStack itemStack) {
-        ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
-        return resourceLocation == null ? true : this.clientProperties.apply(resourceLocation).handAnimationOnSwap();
+        Identifier identifier = itemStack.get(DataComponents.ITEM_MODEL);
+        return identifier == null ? true : this.clientProperties.apply(identifier).handAnimationOnSwap();
     }
 
     public float swapAnimationScale(ItemStack itemStack) {
-        ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
-        return resourceLocation == null ? 1.0F : this.clientProperties.apply(resourceLocation).swapAnimationScale();
+        Identifier identifier = itemStack.get(DataComponents.ITEM_MODEL);
+        return identifier == null ? 1.0F : this.clientProperties.apply(identifier).swapAnimationScale();
     }
 }
 

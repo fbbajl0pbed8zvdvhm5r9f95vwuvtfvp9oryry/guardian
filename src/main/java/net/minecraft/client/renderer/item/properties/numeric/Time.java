@@ -8,10 +8,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.MoonPhase;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Time extends NeedleDirectionHelper implements RangeSelectItemModelProperty {
@@ -33,7 +33,7 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
     }
 
     @Override
-    protected float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, @Nullable ItemOwner itemOwner) {
+    protected float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, ItemOwner itemOwner) {
         float f = this.source.get(clientLevel, itemStack, itemOwner, this.randomSource);
         long l = clientLevel.getGameTime();
         if (this.wobbler.shouldUpdate(l)) {
@@ -52,20 +52,20 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
     public enum TimeSource implements StringRepresentable {
         RANDOM("random") {
             @Override
-            public float get(@Nullable ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource) {
+            public float get(ClientLevel clientLevel, ItemStack itemStack, ItemOwner itemOwner, RandomSource randomSource) {
                 return randomSource.nextFloat();
             }
         },
         DAYTIME("daytime") {
             @Override
-            public float get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource) {
-                return clientLevel.getTimeOfDay(1.0F);
+            public float get(ClientLevel clientLevel, ItemStack itemStack, ItemOwner itemOwner, RandomSource randomSource) {
+                return clientLevel.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, itemOwner.position()) / 360.0F;
             }
         },
         MOON_PHASE("moon_phase") {
             @Override
-            public float get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource) {
-                return (float)clientLevel.getMoonPhase().index() / MoonPhase.COUNT;
+            public float get(ClientLevel clientLevel, ItemStack itemStack, ItemOwner itemOwner, RandomSource randomSource) {
+                return (float)clientLevel.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, itemOwner.position()).index() / MoonPhase.COUNT;
             }
         };
 
@@ -81,7 +81,7 @@ public class Time extends NeedleDirectionHelper implements RangeSelectItemModelP
             return this.name;
         }
 
-        abstract float get(ClientLevel clientLevel, ItemStack itemStack, @Nullable ItemOwner itemOwner, RandomSource randomSource);
+        abstract float get(ClientLevel clientLevel, ItemStack itemStack, ItemOwner itemOwner, RandomSource randomSource);
     }
 }
 

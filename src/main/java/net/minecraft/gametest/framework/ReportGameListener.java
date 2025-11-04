@@ -4,10 +4,10 @@ import com.google.common.base.MoreObjects;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -51,7 +51,7 @@ class ReportGameListener implements GameTestListener {
         if (gameTestInfo.retryOptions().hasRetries()) {
             this.handleRetry(gameTestInfo, gameTestRunner, true);
         } else if (!gameTestInfo.isFlaky()) {
-            reportPassed(gameTestInfo, gameTestInfo.id() + " passed! (" + gameTestInfo.getRunTime() + "ms)");
+            reportPassed(gameTestInfo, gameTestInfo.id() + " passed! (" + gameTestInfo.getRunTime() + "ms / " + gameTestInfo.getTick() + "gameticks)");
         } else {
             if (this.successes >= gameTestInfo.requiredSuccesses()) {
                 reportPassed(gameTestInfo, gameTestInfo + " passed " + this.successes + " times of " + this.attempts + " attempts.");

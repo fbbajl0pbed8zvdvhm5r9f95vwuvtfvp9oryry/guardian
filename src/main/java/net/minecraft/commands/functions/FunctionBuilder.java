@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.commands.ExecutionCommandSource;
 import net.minecraft.commands.execution.UnboundEntryAction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 class FunctionBuilder<T extends ExecutionCommandSource<T>> {
@@ -63,10 +63,10 @@ class FunctionBuilder<T extends ExecutionCommandSource<T>> {
         this.macroEntries.add(new MacroFunction.MacroEntry<>(stringTemplate, this.convertToIndices(stringTemplate.variables()), executionCommandSource));
     }
 
-    public CommandFunction<T> build(ResourceLocation resourceLocation) {
+    public CommandFunction<T> build(Identifier identifier) {
         return this.macroEntries != null
-            ? new MacroFunction<>(resourceLocation, this.macroEntries, this.macroArguments)
-            : new PlainTextFunction<>(resourceLocation, this.plainEntries);
+            ? new MacroFunction<>(identifier, this.macroEntries, this.macroArguments)
+            : new PlainTextFunction<>(identifier, this.plainEntries);
     }
 }
 

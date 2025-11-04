@@ -8,7 +8,7 @@ import net.minecraft.client.model.CatModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.CatCollarLayer;
 import net.minecraft.client.renderer.entity.state.CatRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Cat;
 
@@ -19,7 +19,7 @@ public class CatRenderer extends AgeableMobRenderer<Cat, CatRenderState, CatMode
         this.addLayer(new CatCollarLayer(this, context.getModelSet()));
     }
 
-    public ResourceLocation getTextureLocation(CatRenderState catRenderState) {
+    public Identifier getTextureLocation(CatRenderState catRenderState) {
         return catRenderState.texture;
     }
 

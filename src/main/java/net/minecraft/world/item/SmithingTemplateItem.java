@@ -3,87 +3,87 @@ package net.minecraft.world.item;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.component.TooltipDisplay;
 
 public class SmithingTemplateItem extends Item {
     private static final ChatFormatting TITLE_FORMAT = ChatFormatting.GRAY;
     private static final ChatFormatting DESCRIPTION_FORMAT = ChatFormatting.BLUE;
     private static final Component INGREDIENTS_TITLE = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.ingredients"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.ingredients"))
         )
         .withStyle(TITLE_FORMAT);
     private static final Component APPLIES_TO_TITLE = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.applies_to"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.applies_to"))
         )
         .withStyle(TITLE_FORMAT);
     private static final Component SMITHING_TEMPLATE_SUFFIX = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template"))
         )
         .withStyle(TITLE_FORMAT);
     private static final Component ARMOR_TRIM_APPLIES_TO = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.armor_trim.applies_to"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.armor_trim.applies_to"))
         )
         .withStyle(DESCRIPTION_FORMAT);
     private static final Component ARMOR_TRIM_INGREDIENTS = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.armor_trim.ingredients"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.armor_trim.ingredients"))
         )
         .withStyle(DESCRIPTION_FORMAT);
     private static final Component ARMOR_TRIM_BASE_SLOT_DESCRIPTION = Component.translatable(
-        Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.armor_trim.base_slot_description"))
+        Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.armor_trim.base_slot_description"))
     );
     private static final Component ARMOR_TRIM_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(
-        Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.armor_trim.additions_slot_description"))
+        Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.armor_trim.additions_slot_description"))
     );
     private static final Component NETHERITE_UPGRADE_APPLIES_TO = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.netherite_upgrade.applies_to"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.netherite_upgrade.applies_to"))
         )
         .withStyle(DESCRIPTION_FORMAT);
     private static final Component NETHERITE_UPGRADE_INGREDIENTS = Component.translatable(
-            Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.netherite_upgrade.ingredients"))
+            Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.netherite_upgrade.ingredients"))
         )
         .withStyle(DESCRIPTION_FORMAT);
     private static final Component NETHERITE_UPGRADE_BASE_SLOT_DESCRIPTION = Component.translatable(
-        Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.netherite_upgrade.base_slot_description"))
+        Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.netherite_upgrade.base_slot_description"))
     );
     private static final Component NETHERITE_UPGRADE_ADDITIONS_SLOT_DESCRIPTION = Component.translatable(
-        Util.makeDescriptionId("item", ResourceLocation.withDefaultNamespace("smithing_template.netherite_upgrade.additions_slot_description"))
+        Util.makeDescriptionId("item", Identifier.withDefaultNamespace("smithing_template.netherite_upgrade.additions_slot_description"))
     );
-    private static final ResourceLocation EMPTY_SLOT_HELMET = ResourceLocation.withDefaultNamespace("container/slot/helmet");
-    private static final ResourceLocation EMPTY_SLOT_CHESTPLATE = ResourceLocation.withDefaultNamespace("container/slot/chestplate");
-    private static final ResourceLocation EMPTY_SLOT_LEGGINGS = ResourceLocation.withDefaultNamespace("container/slot/leggings");
-    private static final ResourceLocation EMPTY_SLOT_BOOTS = ResourceLocation.withDefaultNamespace("container/slot/boots");
-    private static final ResourceLocation EMPTY_SLOT_HOE = ResourceLocation.withDefaultNamespace("container/slot/hoe");
-    private static final ResourceLocation EMPTY_SLOT_AXE = ResourceLocation.withDefaultNamespace("container/slot/axe");
-    private static final ResourceLocation EMPTY_SLOT_SWORD = ResourceLocation.withDefaultNamespace("container/slot/sword");
-    private static final ResourceLocation EMPTY_SLOT_SHOVEL = ResourceLocation.withDefaultNamespace("container/slot/shovel");
-    private static final ResourceLocation EMPTY_SLOT_SPEAR = ResourceLocation.withDefaultNamespace("container/slot/spear");
-    private static final ResourceLocation EMPTY_SLOT_PICKAXE = ResourceLocation.withDefaultNamespace("container/slot/pickaxe");
-    private static final ResourceLocation EMPTY_SLOT_INGOT = ResourceLocation.withDefaultNamespace("container/slot/ingot");
-    private static final ResourceLocation EMPTY_SLOT_REDSTONE_DUST = ResourceLocation.withDefaultNamespace("container/slot/redstone_dust");
-    private static final ResourceLocation EMPTY_SLOT_QUARTZ = ResourceLocation.withDefaultNamespace("container/slot/quartz");
-    private static final ResourceLocation EMPTY_SLOT_EMERALD = ResourceLocation.withDefaultNamespace("container/slot/emerald");
-    private static final ResourceLocation EMPTY_SLOT_DIAMOND = ResourceLocation.withDefaultNamespace("container/slot/diamond");
-    private static final ResourceLocation EMPTY_SLOT_LAPIS_LAZULI = ResourceLocation.withDefaultNamespace("container/slot/lapis_lazuli");
-    private static final ResourceLocation EMPTY_SLOT_AMETHYST_SHARD = ResourceLocation.withDefaultNamespace("container/slot/amethyst_shard");
-    private static final ResourceLocation EMPTY_SLOT_NAUTILUS_ARMOR = ResourceLocation.withDefaultNamespace("container/slot/nautilus_armor");
+    private static final Identifier EMPTY_SLOT_HELMET = Identifier.withDefaultNamespace("container/slot/helmet");
+    private static final Identifier EMPTY_SLOT_CHESTPLATE = Identifier.withDefaultNamespace("container/slot/chestplate");
+    private static final Identifier EMPTY_SLOT_LEGGINGS = Identifier.withDefaultNamespace("container/slot/leggings");
+    private static final Identifier EMPTY_SLOT_BOOTS = Identifier.withDefaultNamespace("container/slot/boots");
+    private static final Identifier EMPTY_SLOT_HOE = Identifier.withDefaultNamespace("container/slot/hoe");
+    private static final Identifier EMPTY_SLOT_AXE = Identifier.withDefaultNamespace("container/slot/axe");
+    private static final Identifier EMPTY_SLOT_SWORD = Identifier.withDefaultNamespace("container/slot/sword");
+    private static final Identifier EMPTY_SLOT_SHOVEL = Identifier.withDefaultNamespace("container/slot/shovel");
+    private static final Identifier EMPTY_SLOT_SPEAR = Identifier.withDefaultNamespace("container/slot/spear");
+    private static final Identifier EMPTY_SLOT_PICKAXE = Identifier.withDefaultNamespace("container/slot/pickaxe");
+    private static final Identifier EMPTY_SLOT_INGOT = Identifier.withDefaultNamespace("container/slot/ingot");
+    private static final Identifier EMPTY_SLOT_REDSTONE_DUST = Identifier.withDefaultNamespace("container/slot/redstone_dust");
+    private static final Identifier EMPTY_SLOT_QUARTZ = Identifier.withDefaultNamespace("container/slot/quartz");
+    private static final Identifier EMPTY_SLOT_EMERALD = Identifier.withDefaultNamespace("container/slot/emerald");
+    private static final Identifier EMPTY_SLOT_DIAMOND = Identifier.withDefaultNamespace("container/slot/diamond");
+    private static final Identifier EMPTY_SLOT_LAPIS_LAZULI = Identifier.withDefaultNamespace("container/slot/lapis_lazuli");
+    private static final Identifier EMPTY_SLOT_AMETHYST_SHARD = Identifier.withDefaultNamespace("container/slot/amethyst_shard");
+    private static final Identifier EMPTY_SLOT_NAUTILUS_ARMOR = Identifier.withDefaultNamespace("container/slot/nautilus_armor");
     private final Component appliesTo;
     private final Component ingredients;
     private final Component baseSlotDescription;
     private final Component additionsSlotDescription;
-    private final List<ResourceLocation> baseSlotEmptyIcons;
-    private final List<ResourceLocation> additionalSlotEmptyIcons;
+    private final List<Identifier> baseSlotEmptyIcons;
+    private final List<Identifier> additionalSlotEmptyIcons;
 
     public SmithingTemplateItem(
         Component component,
         Component component2,
         Component component3,
         Component component4,
-        List<ResourceLocation> list,
-        List<ResourceLocation> list2,
+        List<Identifier> list,
+        List<Identifier> list2,
         Item.Properties properties
     ) {
         super(properties);
@@ -119,11 +119,11 @@ public class SmithingTemplateItem extends Item {
         );
     }
 
-    private static List<ResourceLocation> createTrimmableArmorIconList() {
+    private static List<Identifier> createTrimmableArmorIconList() {
         return List.of(EMPTY_SLOT_HELMET, EMPTY_SLOT_CHESTPLATE, EMPTY_SLOT_LEGGINGS, EMPTY_SLOT_BOOTS);
     }
 
-    private static List<ResourceLocation> createTrimmableMaterialIconList() {
+    private static List<Identifier> createTrimmableMaterialIconList() {
         return List.of(
             EMPTY_SLOT_INGOT,
             EMPTY_SLOT_REDSTONE_DUST,
@@ -135,7 +135,7 @@ public class SmithingTemplateItem extends Item {
         );
     }
 
-    private static List<ResourceLocation> createNetheriteUpgradeIconList() {
+    private static List<Identifier> createNetheriteUpgradeIconList() {
         return List.of(
             EMPTY_SLOT_HELMET,
             EMPTY_SLOT_SWORD,
@@ -151,7 +151,7 @@ public class SmithingTemplateItem extends Item {
         );
     }
 
-    private static List<ResourceLocation> createNetheriteUpgradeMaterialList() {
+    private static List<Identifier> createNetheriteUpgradeMaterialList() {
         return List.of(EMPTY_SLOT_INGOT);
     }
 
@@ -175,11 +175,11 @@ public class SmithingTemplateItem extends Item {
         return this.additionsSlotDescription;
     }
 
-    public List<ResourceLocation> getBaseSlotEmptyIcons() {
+    public List<Identifier> getBaseSlotEmptyIcons() {
         return this.baseSlotEmptyIcons;
     }
 
-    public List<ResourceLocation> getAdditionalSlotEmptyIcons() {
+    public List<Identifier> getAdditionalSlotEmptyIcons() {
         return this.additionalSlotEmptyIcons;
     }
 }

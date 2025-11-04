@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -22,9 +22,9 @@ public class CommandStorage {
         this.storage = dimensionDataStorage;
     }
 
-    public CompoundTag get(ResourceLocation resourceLocation) {
-        CommandStorage.Container container = this.getContainer(resourceLocation.getNamespace());
-        return container != null ? container.get(resourceLocation.getPath()) : new CompoundTag();
+    public CompoundTag get(Identifier identifier) {
+        CommandStorage.Container container = this.getContainer(identifier.getNamespace());
+        return container != null ? container.get(identifier.getPath()) : new CompoundTag();
     }
 
     private CommandStorage.@Nullable Container getContainer(String string) {
@@ -52,11 +52,11 @@ public class CommandStorage {
         return container2;
     }
 
-    public void set(ResourceLocation resourceLocation, CompoundTag compoundTag) {
-        this.getOrCreateContainer(resourceLocation.getNamespace()).put(resourceLocation.getPath(), compoundTag);
+    public void set(Identifier identifier, CompoundTag compoundTag) {
+        this.getOrCreateContainer(identifier.getNamespace()).put(identifier.getPath(), compoundTag);
     }
 
-    public Stream<ResourceLocation> keys() {
+    public Stream<Identifier> keys() {
         return this.namespaces.entrySet().stream().flatMap(entry -> entry.getValue().getKeys(entry.getKey()));
     }
 
@@ -100,8 +100,8 @@ public class CommandStorage {
             this.setDirty();
         }
 
-        public Stream<ResourceLocation> getKeys(String string) {
-            return this.storage.keySet().stream().map(string2 -> ResourceLocation.fromNamespaceAndPath(string, string2));
+        public Stream<Identifier> getKeys(String string) {
+            return this.storage.keySet().stream().map(string2 -> Identifier.fromNamespaceAndPath(string, string2));
         }
     }
 }

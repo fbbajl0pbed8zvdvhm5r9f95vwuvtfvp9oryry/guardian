@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.TropicalFishPatternLayer;
 import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.TropicalFish;
 
@@ -20,8 +20,8 @@ import net.minecraft.world.entity.animal.TropicalFish;
 public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFishRenderState, EntityModel<TropicalFishRenderState>> {
     private final EntityModel<TropicalFishRenderState> modelA = this.getModel();
     private final EntityModel<TropicalFishRenderState> modelB;
-    private static final ResourceLocation MODEL_A_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fish/tropical_a.png");
-    private static final ResourceLocation MODEL_B_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fish/tropical_b.png");
+    private static final Identifier MODEL_A_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fish/tropical_a.png");
+    private static final Identifier MODEL_B_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fish/tropical_b.png");
 
     public TropicalFishRenderer(EntityRendererProvider.Context context) {
         super(context, new TropicalFishModelA(context.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
@@ -29,7 +29,7 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFish
         this.addLayer(new TropicalFishPatternLayer(this, context.getModelSet()));
     }
 
-    public ResourceLocation getTextureLocation(TropicalFishRenderState tropicalFishRenderState) {
+    public Identifier getTextureLocation(TropicalFishRenderState tropicalFishRenderState) {
         return switch (tropicalFishRenderState.pattern.base()) {
             case SMALL -> MODEL_A_TEXTURE;
             case LARGE -> MODEL_B_TEXTURE;

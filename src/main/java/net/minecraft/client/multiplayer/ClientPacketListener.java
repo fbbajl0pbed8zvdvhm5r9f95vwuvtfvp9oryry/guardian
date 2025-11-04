@@ -243,9 +243,9 @@ import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionCheck;
@@ -353,12 +353,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
 
         @Override
-        public ArgumentBuilder<ClientSuggestionProvider, ?> createArgument(
-            String string, ArgumentType<?> argumentType, @Nullable ResourceLocation resourceLocation
-        ) {
+        public ArgumentBuilder<ClientSuggestionProvider, ?> createArgument(String string, ArgumentType<?> argumentType, @Nullable Identifier identifier) {
             RequiredArgumentBuilder<ClientSuggestionProvider, ?> requiredArgumentBuilder = RequiredArgumentBuilder.argument(string, argumentType);
-            if (resourceLocation != null) {
-                requiredArgumentBuilder.suggests(SuggestionProviders.getProvider(resourceLocation));
+            if (identifier != null) {
+                requiredArgumentBuilder.suggests(SuggestionProviders.getProvider(identifier));
             }
 
             return requiredArgumentBuilder;
@@ -1679,11 +1677,11 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleSelectAdvancementsTab(ClientboundSelectAdvancementsTabPacket clientboundSelectAdvancementsTabPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSelectAdvancementsTabPacket, this, this.minecraft.packetProcessor());
-        ResourceLocation resourceLocation = clientboundSelectAdvancementsTabPacket.getTab();
-        if (resourceLocation == null) {
+        Identifier identifier = clientboundSelectAdvancementsTabPacket.getTab();
+        if (identifier == null) {
             this.advancements.setSelectedTab(null, false);
         } else {
-            AdvancementHolder advancementHolder = this.advancements.get(resourceLocation);
+            AdvancementHolder advancementHolder = this.advancements.get(identifier);
             this.advancements.setSelectedTab(advancementHolder, false);
         }
     }

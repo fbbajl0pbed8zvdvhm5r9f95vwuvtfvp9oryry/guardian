@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -43,8 +43,8 @@ public class LootContext {
         return this.params.contextMap().getOptional(contextKey);
     }
 
-    public void addDynamicDrops(ResourceLocation resourceLocation, Consumer<ItemStack> consumer) {
-        this.params.addDynamicDrops(resourceLocation, consumer);
+    public void addDynamicDrops(Identifier identifier, Consumer<ItemStack> consumer) {
+        this.params.addDynamicDrops(identifier, consumer);
     }
 
     public boolean hasVisitedElement(LootContext.VisitedEntry<?> visitedEntry) {
@@ -134,7 +134,7 @@ public class LootContext {
             return this.params.getLevel();
         }
 
-        public LootContext create(Optional<ResourceLocation> optional) {
+        public LootContext create(Optional<Identifier> optional) {
             ServerLevel serverLevel = this.getLevel();
             MinecraftServer minecraftServer = serverLevel.getServer();
             RandomSource randomSource = Optional.ofNullable(this.random)

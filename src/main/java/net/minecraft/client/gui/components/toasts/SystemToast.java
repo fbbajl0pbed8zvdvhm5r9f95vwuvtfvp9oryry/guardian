@@ -10,14 +10,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SystemToast implements Toast {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/system");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/system");
     private static final int MAX_LINE_SIZE = 200;
     private static final int LINE_SPACING = 12;
     private static final int MARGIN = 10;

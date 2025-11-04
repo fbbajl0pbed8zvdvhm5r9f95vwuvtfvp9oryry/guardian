@@ -62,7 +62,7 @@ public class RidingEntitySoundInstance extends AbstractTickableSoundInstance {
         } else {
             float f = this.getEntitySpeed();
             if (f >= 0.01F && this.shoudlPlaySound()) {
-                this.volume = this.volumeAmplifier * Mth.clampedLerp(this.volumeMin, this.volumeMax, f);
+                this.volume = this.volumeAmplifier * Mth.clampedLerp(f, this.volumeMin, this.volumeMax);
             } else {
                 this.volume = this.volumeMin;
             }

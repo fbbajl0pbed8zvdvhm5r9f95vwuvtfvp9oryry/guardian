@@ -135,7 +135,7 @@ public class Armadillo extends Animal {
         profilerFiller.push("armadilloActivityUpdate");
         ArmadilloAi.updateActivity(this);
         profilerFiller.pop();
-        if (this.isAlive() && !this.isBaby() && --this.scuteTime <= 0) {
+        if (this.isAlive() && --this.scuteTime <= 0 && this.shouldDropLoot(serverLevel)) {
             if (this.dropFromGiftLootTable(serverLevel, BuiltInLootTables.ARMADILLO_SHED, this::spawnAtLocation)) {
                 this.playSound(SoundEvents.ARMADILLO_SCUTE_DROP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 this.gameEvent(GameEvent.ENTITY_PLACE);

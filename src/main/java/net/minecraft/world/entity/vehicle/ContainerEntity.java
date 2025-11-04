@@ -58,7 +58,7 @@ public interface ContainerEntity extends Container, MenuProvider {
 
     default void addChestVehicleSaveData(ValueOutput valueOutput) {
         if (this.getContainerLootTable() != null) {
-            valueOutput.putString("LootTable", this.getContainerLootTable().location().toString());
+            valueOutput.putString("LootTable", this.getContainerLootTable().identifier().toString());
             if (this.getContainerLootTableSeed() != 0L) {
                 valueOutput.putLong("LootTableSeed", this.getContainerLootTableSeed());
             }

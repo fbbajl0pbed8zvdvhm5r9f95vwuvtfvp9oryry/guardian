@@ -372,8 +372,8 @@ public final class CompoundTag implements Tag {
         return this.getByteOr(string, (byte)(bl ? 1 : 0)) != 0;
     }
 
-    public void remove(String string) {
-        this.tags.remove(string);
+    public @Nullable Tag remove(String string) {
+        return this.tags.remove(string);
     }
 
     @Override

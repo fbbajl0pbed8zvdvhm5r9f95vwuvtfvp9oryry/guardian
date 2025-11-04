@@ -7,15 +7,15 @@ import java.io.InputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record TextureContents(NativeImage image, @Nullable TextureMetadataSection metadata) implements Closeable {
-    public static TextureContents load(ResourceManager resourceManager, ResourceLocation resourceLocation) throws IOException {
-        Resource resource = resourceManager.getResourceOrThrow(resourceLocation);
+    public static TextureContents load(ResourceManager resourceManager, Identifier identifier) throws IOException {
+        Resource resource = resourceManager.getResourceOrThrow(identifier);
 
         NativeImage nativeImage;
         try (InputStream inputStream = resource.open()) {

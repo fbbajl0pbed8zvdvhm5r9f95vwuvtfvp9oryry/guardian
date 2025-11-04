@@ -13,9 +13,9 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.Util;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -23,12 +23,12 @@ import org.lwjgl.util.freetype.FT_Face;
 import org.lwjgl.util.freetype.FreeType;
 
 @Environment(EnvType.CLIENT)
-public record TrueTypeGlyphProviderDefinition(ResourceLocation location, float size, float oversample, TrueTypeGlyphProviderDefinition.Shift shift, String skip)
+public record TrueTypeGlyphProviderDefinition(Identifier location, float size, float oversample, TrueTypeGlyphProviderDefinition.Shift shift, String skip)
     implements GlyphProviderDefinition {
     private static final Codec<String> SKIP_LIST_CODEC = Codec.withAlternative(Codec.STRING, Codec.STRING.listOf(), list -> String.join("", list));
     public static final MapCodec<TrueTypeGlyphProviderDefinition> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("file").forGetter(TrueTypeGlyphProviderDefinition::location),
+                Identifier.CODEC.fieldOf("file").forGetter(TrueTypeGlyphProviderDefinition::location),
                 Codec.FLOAT.optionalFieldOf("size", 11.0F).forGetter(TrueTypeGlyphProviderDefinition::size),
                 Codec.FLOAT.optionalFieldOf("oversample", 1.0F).forGetter(TrueTypeGlyphProviderDefinition::oversample),
                 TrueTypeGlyphProviderDefinition.Shift.CODEC
@@ -55,7 +55,6 @@ public record TrueTypeGlyphProviderDefinition(ResourceLocation location, float s
 
         try (InputStream inputStream = resourceManager.open(this.location.withPrefix("font/"))) {
             byteBuffer = TextureUtil.readResource(inputStream);
-            byteBuffer.flip();
             synchronized (FreeTypeUtil.LIBRARY_LOCK) {
                 try (MemoryStack memoryStack = MemoryStack.stackPush()) {
                     PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);

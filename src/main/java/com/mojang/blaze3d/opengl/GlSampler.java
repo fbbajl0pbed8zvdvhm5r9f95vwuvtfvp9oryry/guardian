@@ -3,6 +3,7 @@ package com.mojang.blaze3d.opengl;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
+import java.util.OptionalDouble;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.GL33C;
@@ -15,14 +16,16 @@ public class GlSampler extends GpuSampler {
     private final FilterMode minFilter;
     private final FilterMode magFilter;
     private final int maxAnisotropy;
+    private final OptionalDouble maxLod;
     private boolean closed;
 
-    public GlSampler(AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2, int i) {
+    public GlSampler(AddressMode addressMode, AddressMode addressMode2, FilterMode filterMode, FilterMode filterMode2, int i, OptionalDouble optionalDouble) {
         this.addressModeU = addressMode;
         this.addressModeV = addressMode2;
         this.minFilter = filterMode;
         this.magFilter = filterMode2;
         this.maxAnisotropy = i;
+        this.maxLod = optionalDouble;
         this.id = GL33C.glGenSamplers();
         GL33C.glSamplerParameteri(this.id, 10242, GlConst.toGl(addressMode));
         GL33C.glSamplerParameteri(this.id, 10243, GlConst.toGl(addressMode2));
@@ -44,6 +47,10 @@ public class GlSampler extends GpuSampler {
                 break;
             case LINEAR:
                 GL33C.glSamplerParameteri(this.id, 10240, 9729);
+        }
+
+        if (optionalDouble.isPresent()) {
+            GL33C.glSamplerParameterf(this.id, 33083, (float)optionalDouble.getAsDouble());
         }
     }
 
@@ -74,6 +81,11 @@ public class GlSampler extends GpuSampler {
     @Override
     public int getMaxAnisotropy() {
         return this.maxAnisotropy;
+    }
+
+    @Override
+    public OptionalDouble getMaxLod() {
+        return this.maxLod;
     }
 
     @Override

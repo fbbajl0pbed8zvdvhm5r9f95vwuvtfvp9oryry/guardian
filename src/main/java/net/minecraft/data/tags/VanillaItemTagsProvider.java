@@ -355,7 +355,7 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
                 provider.lookupOrThrow(Registries.ITEM)
                     .listElements()
                     .filter(reference -> reference.value().components().has(DataComponents.PROVIDES_TRIM_MATERIAL))
-                    .sorted(Comparator.comparing(reference -> reference.key().location()))
+                    .sorted(Comparator.comparing(reference -> reference.key().identifier()))
                     .map(Holder.Reference::value)
             );
         this.tag(ItemTags.BOOKSHELF_BOOKS).add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);

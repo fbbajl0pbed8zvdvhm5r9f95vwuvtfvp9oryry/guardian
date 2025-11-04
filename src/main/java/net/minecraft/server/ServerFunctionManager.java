@@ -13,7 +13,7 @@ import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.execution.ExecutionContext;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.InstantiatedFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -21,8 +21,8 @@ import org.slf4j.Logger;
 
 public class ServerFunctionManager {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation TICK_FUNCTION_TAG = ResourceLocation.withDefaultNamespace("tick");
-    private static final ResourceLocation LOAD_FUNCTION_TAG = ResourceLocation.withDefaultNamespace("load");
+    private static final Identifier TICK_FUNCTION_TAG = Identifier.withDefaultNamespace("tick");
+    private static final Identifier LOAD_FUNCTION_TAG = Identifier.withDefaultNamespace("load");
     private final MinecraftServer server;
     private List<CommandFunction<CommandSourceStack>> ticking = ImmutableList.of();
     private boolean postReload;
@@ -50,8 +50,8 @@ public class ServerFunctionManager {
         }
     }
 
-    private void executeTagFunctions(Collection<CommandFunction<CommandSourceStack>> collection, ResourceLocation resourceLocation) {
-        Profiler.get().push(resourceLocation::toString);
+    private void executeTagFunctions(Collection<CommandFunction<CommandSourceStack>> collection, Identifier identifier) {
+        Profiler.get().push(identifier::toString);
 
         for (CommandFunction<CommandSourceStack> commandFunction : collection) {
             this.execute(commandFunction, this.getGameLoopSender());
@@ -94,19 +94,19 @@ public class ServerFunctionManager {
         return this.server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER).withSuppressedOutput();
     }
 
-    public Optional<CommandFunction<CommandSourceStack>> get(ResourceLocation resourceLocation) {
-        return this.library.getFunction(resourceLocation);
+    public Optional<CommandFunction<CommandSourceStack>> get(Identifier identifier) {
+        return this.library.getFunction(identifier);
     }
 
-    public List<CommandFunction<CommandSourceStack>> getTag(ResourceLocation resourceLocation) {
-        return this.library.getTag(resourceLocation);
+    public List<CommandFunction<CommandSourceStack>> getTag(Identifier identifier) {
+        return this.library.getTag(identifier);
     }
 
-    public Iterable<ResourceLocation> getFunctionNames() {
+    public Iterable<Identifier> getFunctionNames() {
         return this.library.getFunctions().keySet();
     }
 
-    public Iterable<ResourceLocation> getTagNames() {
+    public Iterable<Identifier> getTagNames() {
         return this.library.getAvailableTags();
     }
 }

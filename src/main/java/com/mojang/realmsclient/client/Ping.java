@@ -9,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)

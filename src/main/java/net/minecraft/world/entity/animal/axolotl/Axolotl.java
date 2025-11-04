@@ -8,7 +8,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -26,9 +25,10 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.BinaryAnimator;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.Ease;
+import net.minecraft.util.EasingType;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
@@ -108,10 +108,10 @@ public class Axolotl extends Animal implements Bucketable {
     private static final int REHYDRATE_AIR_SUPPLY = 1800;
     private static final int REGEN_BUFF_MAX_DURATION = 2400;
     private static final boolean DEFAULT_FROM_BUCKET = false;
-    public final BinaryAnimator playingDeadAnimator = new BinaryAnimator(10, Ease::inOutSine);
-    public final BinaryAnimator inWaterAnimator = new BinaryAnimator(10, Ease::inOutSine);
-    public final BinaryAnimator onGroundAnimator = new BinaryAnimator(10, Ease::inOutSine);
-    public final BinaryAnimator movingAnimator = new BinaryAnimator(10, Ease::inOutSine);
+    public final BinaryAnimator playingDeadAnimator = new BinaryAnimator(10, EasingType.IN_OUT_SINE);
+    public final BinaryAnimator inWaterAnimator = new BinaryAnimator(10, EasingType.IN_OUT_SINE);
+    public final BinaryAnimator onGroundAnimator = new BinaryAnimator(10, EasingType.IN_OUT_SINE);
+    public final BinaryAnimator movingAnimator = new BinaryAnimator(10, EasingType.IN_OUT_SINE);
     private static final int REGEN_BUFF_BASE_DURATION = 100;
 
     public Axolotl(EntityType<? extends Axolotl> entityType, Level level) {

@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -64,9 +64,9 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) {
+    public void dumpContents(Identifier identifier, Path path) {
         if (this.texture != null) {
-            String string = resourceLocation.toDebugFileName();
+            String string = identifier.toDebugFileName();
             TextureUtil.writeAsPNG(path, string, this.texture, 0, i -> (i & 0xFF000000) == 0 ? -16777216 : i);
         }
     }

@@ -26,15 +26,15 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.SnbtGrammar;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.util.parsing.packrat.Atom;
 import net.minecraft.util.parsing.packrat.Dictionary;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.Term;
 import net.minecraft.util.parsing.packrat.commands.Grammar;
-import net.minecraft.util.parsing.packrat.commands.ResourceLocationParseRule;
+import net.minecraft.util.parsing.packrat.commands.IdentifierParseRule;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
@@ -68,15 +68,15 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         Grammar<O> grammar = SnbtGrammar.createParser(dynamicOps);
         Dictionary<StringReader> dictionary = new Dictionary<>();
         Atom<ResourceOrIdArgument.Result<T, O>> atom = Atom.of("result");
-        Atom<ResourceLocation> atom2 = Atom.of("id");
+        Atom<Identifier> atom2 = Atom.of("id");
         Atom<O> atom3 = Atom.of("value");
-        dictionary.put(atom2, ResourceLocationParseRule.INSTANCE);
+        dictionary.put(atom2, IdentifierParseRule.INSTANCE);
         dictionary.put(atom3, grammar.top().value());
         NamedRule<StringReader, ResourceOrIdArgument.Result<T, O>> namedRule = dictionary.put(
             atom, Term.alternative(dictionary.named(atom2), dictionary.named(atom3)), scope -> {
-                ResourceLocation resourceLocation = scope.get(atom2);
-                if (resourceLocation != null) {
-                    return new ResourceOrIdArgument.ReferenceResult<>(ResourceKey.create(resourceKey, resourceLocation));
+                Identifier identifier = scope.get(atom2);
+                if (identifier != null) {
+                    return new ResourceOrIdArgument.ReferenceResult<>(ResourceKey.create(resourceKey, identifier));
                 }
 
                 O object = scope.getOrThrow(atom3);
@@ -196,7 +196,7 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         ) throws CommandSyntaxException {
             return registryLookup.get(this.key)
                 .orElseThrow(
-                    () -> ResourceOrIdArgument.ERROR_NO_SUCH_ELEMENT.createWithContext(immutableStringReader, this.key.location(), this.key.registry())
+                    () -> ResourceOrIdArgument.ERROR_NO_SUCH_ELEMENT.createWithContext(immutableStringReader, this.key.identifier(), this.key.registry())
                 );
         }
     }

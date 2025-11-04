@@ -48,6 +48,7 @@ public class TextureUtil {
                 }
             }
 
+            byteBuffer.flip();
             return byteBuffer;
         } catch (IOException iOException) {
             MemoryUtil.memFree(byteBuffer);

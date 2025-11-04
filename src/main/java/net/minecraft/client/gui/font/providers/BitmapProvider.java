@@ -23,7 +23,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -55,7 +55,7 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Definition(ResourceLocation file, int height, int ascent, int[][] codepointGrid) implements GlyphProviderDefinition {
+    public record Definition(Identifier file, int height, int ascent, int[][] codepointGrid) implements GlyphProviderDefinition {
         private static final Codec<int[][]> CODEPOINT_GRID_CODEC = Codec.STRING.listOf().xmap(list -> {
             int i = list.size();
             int[][] is = new int[i][];
@@ -76,7 +76,7 @@ public class BitmapProvider implements GlyphProvider {
         }).validate(BitmapProvider.Definition::validateDimensions);
         public static final MapCodec<BitmapProvider.Definition> CODEC = RecordCodecBuilder.<BitmapProvider.Definition>mapCodec(
                 instance -> instance.group(
-                        ResourceLocation.CODEC.fieldOf("file").forGetter(BitmapProvider.Definition::file),
+                        Identifier.CODEC.fieldOf("file").forGetter(BitmapProvider.Definition::file),
                         Codec.INT.optionalFieldOf("height", 8).forGetter(BitmapProvider.Definition::height),
                         Codec.INT.fieldOf("ascent").forGetter(BitmapProvider.Definition::ascent),
                         CODEPOINT_GRID_CODEC.fieldOf("chars").forGetter(BitmapProvider.Definition::codepointGrid)
@@ -126,9 +126,9 @@ public class BitmapProvider implements GlyphProvider {
         }
 
         private GlyphProvider load(ResourceManager resourceManager) throws IOException {
-            ResourceLocation resourceLocation = this.file.withPrefix("textures/");
+            Identifier identifier = this.file.withPrefix("textures/");
 
-            try (InputStream inputStream = resourceManager.open(resourceLocation)) {
+            try (InputStream inputStream = resourceManager.open(identifier)) {
                 NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
@@ -148,7 +148,7 @@ public class BitmapProvider implements GlyphProvider {
                                 o, new BitmapProvider.Glyph(f, nativeImage, p * k, m * l, k, l, (int)(0.5 + q * f) + 1, this.ascent)
                             );
                             if (glyph != null) {
-                                BitmapProvider.LOGGER.warn("Codepoint '{}' declared multiple times in {}", Integer.toHexString(o), resourceLocation);
+                                BitmapProvider.LOGGER.warn("Codepoint '{}' declared multiple times in {}", Integer.toHexString(o), identifier);
                             }
                         }
                     }

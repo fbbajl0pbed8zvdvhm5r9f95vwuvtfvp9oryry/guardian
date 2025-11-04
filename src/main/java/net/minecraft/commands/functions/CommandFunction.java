@@ -13,11 +13,11 @@ import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.execution.UnboundEntryAction;
 import net.minecraft.commands.execution.tasks.BuildContexts;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public interface CommandFunction<T> {
-    ResourceLocation id();
+    Identifier id();
 
     InstantiatedFunction<T> instantiate(@Nullable CompoundTag compoundTag, CommandDispatcher<T> commandDispatcher) throws FunctionInstantiationException;
 
@@ -27,7 +27,7 @@ public interface CommandFunction<T> {
     }
 
     static <T extends ExecutionCommandSource<T>> CommandFunction<T> fromLines(
-        ResourceLocation resourceLocation, CommandDispatcher<T> commandDispatcher, T executionCommandSource, List<String> list
+        Identifier identifier, CommandDispatcher<T> commandDispatcher, T executionCommandSource, List<String> list
     ) {
         FunctionBuilder<T> functionBuilder = new FunctionBuilder<>();
 
@@ -89,7 +89,7 @@ public interface CommandFunction<T> {
             }
         }
 
-        return functionBuilder.build(resourceLocation);
+        return functionBuilder.build(identifier);
     }
 
     static void checkCommandLineLength(CharSequence charSequence) {

@@ -219,7 +219,7 @@ public abstract class Particle {
             }
 
             float g = Mth.inverseLerp((i + f) / j, this.startAtNormalizedAge, this.endAtNormalizedAge);
-            return Mth.clampedLerp(this.startAlpha, this.endAlpha, g);
+            return Mth.clampedLerp(g, this.startAlpha, this.endAlpha);
         }
     }
 }

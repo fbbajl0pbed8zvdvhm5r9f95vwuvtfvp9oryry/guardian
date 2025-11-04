@@ -38,8 +38,8 @@ import net.minecraft.client.renderer.item.properties.select.TrimMaterialProperty
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
 import net.minecraft.client.renderer.special.TridentSpecialRenderer;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
@@ -54,10 +54,10 @@ import net.minecraft.world.item.equipment.trim.TrimMaterials;
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerators {
     private static final ItemTintSource BLANK_LAYER = ItemModelUtils.constantTint(-1);
-    public static final ResourceLocation TRIM_PREFIX_HELMET = prefixForSlotTrim("helmet");
-    public static final ResourceLocation TRIM_PREFIX_CHESTPLATE = prefixForSlotTrim("chestplate");
-    public static final ResourceLocation TRIM_PREFIX_LEGGINGS = prefixForSlotTrim("leggings");
-    public static final ResourceLocation TRIM_PREFIX_BOOTS = prefixForSlotTrim("boots");
+    public static final Identifier TRIM_PREFIX_HELMET = prefixForSlotTrim("helmet");
+    public static final Identifier TRIM_PREFIX_CHESTPLATE = prefixForSlotTrim("chestplate");
+    public static final Identifier TRIM_PREFIX_LEGGINGS = prefixForSlotTrim("leggings");
+    public static final Identifier TRIM_PREFIX_BOOTS = prefixForSlotTrim("boots");
     public static final List<ItemModelGenerators.TrimMaterialData> TRIM_MATERIAL_MODELS = List.of(
         new ItemModelGenerators.TrimMaterialData(MaterialAssetGroup.QUARTZ, TrimMaterials.QUARTZ),
         new ItemModelGenerators.TrimMaterialData(MaterialAssetGroup.IRON, TrimMaterials.IRON),
@@ -72,13 +72,13 @@ public class ItemModelGenerators {
         new ItemModelGenerators.TrimMaterialData(MaterialAssetGroup.RESIN, TrimMaterials.RESIN)
     );
     private final ItemModelOutput itemModelOutput;
-    private final BiConsumer<ResourceLocation, ModelInstance> modelOutput;
+    private final BiConsumer<Identifier, ModelInstance> modelOutput;
 
-    public static ResourceLocation prefixForSlotTrim(String string) {
-        return ResourceLocation.withDefaultNamespace("trims/items/" + string + "_trim");
+    public static Identifier prefixForSlotTrim(String string) {
+        return Identifier.withDefaultNamespace("trims/items/" + string + "_trim");
     }
 
-    public ItemModelGenerators(ItemModelOutput itemModelOutput, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
+    public ItemModelGenerators(ItemModelOutput itemModelOutput, BiConsumer<Identifier, ModelInstance> biConsumer) {
         this.itemModelOutput = itemModelOutput;
         this.modelOutput = biConsumer;
     }
@@ -87,7 +87,7 @@ public class ItemModelGenerators {
         this.itemModelOutput.accept(item, ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(item)));
     }
 
-    private ResourceLocation createFlatItemModel(Item item, ModelTemplate modelTemplate) {
+    private Identifier createFlatItemModel(Item item, ModelTemplate modelTemplate) {
         return modelTemplate.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(item), this.modelOutput);
     }
 
@@ -95,13 +95,13 @@ public class ItemModelGenerators {
         this.itemModelOutput.accept(item, ItemModelUtils.plainModel(this.createFlatItemModel(item, modelTemplate)));
     }
 
-    private ResourceLocation createFlatItemModel(Item item, String string, ModelTemplate modelTemplate) {
+    private Identifier createFlatItemModel(Item item, String string, ModelTemplate modelTemplate) {
         return modelTemplate.create(
             ModelLocationUtils.getModelLocation(item, string), TextureMapping.layer0(TextureMapping.getItemTexture(item, string)), this.modelOutput
         );
     }
 
-    private ResourceLocation createFlatItemModel(Item item, Item item2, ModelTemplate modelTemplate) {
+    private Identifier createFlatItemModel(Item item, Item item2, ModelTemplate modelTemplate) {
         return modelTemplate.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(item2), this.modelOutput);
     }
 
@@ -114,8 +114,8 @@ public class ItemModelGenerators {
     }
 
     private void generateItemWithTintedOverlay(Item item, String string, ItemTintSource itemTintSource) {
-        ResourceLocation resourceLocation = this.generateLayeredItem(item, TextureMapping.getItemTexture(item), TextureMapping.getItemTexture(item, string));
-        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(resourceLocation, BLANK_LAYER, itemTintSource));
+        Identifier identifier = this.generateLayeredItem(item, TextureMapping.getItemTexture(item), TextureMapping.getItemTexture(item, string));
+        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(identifier, BLANK_LAYER, itemTintSource));
     }
 
     private List<RangeSelectItemModel.Entry> createCompassModels(Item item) {
@@ -176,37 +176,34 @@ public class ItemModelGenerators {
             );
     }
 
-    private ResourceLocation generateLayeredItem(Item item, ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        return ModelTemplates.TWO_LAYERED_ITEM.create(item, TextureMapping.layered(resourceLocation, resourceLocation2), this.modelOutput);
+    private Identifier generateLayeredItem(Item item, Identifier identifier, Identifier identifier2) {
+        return ModelTemplates.TWO_LAYERED_ITEM.create(item, TextureMapping.layered(identifier, identifier2), this.modelOutput);
     }
 
-    private ResourceLocation generateLayeredItem(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, ResourceLocation resourceLocation3) {
-        return ModelTemplates.TWO_LAYERED_ITEM.create(resourceLocation, TextureMapping.layered(resourceLocation2, resourceLocation3), this.modelOutput);
+    private Identifier generateLayeredItem(Identifier identifier, Identifier identifier2, Identifier identifier3) {
+        return ModelTemplates.TWO_LAYERED_ITEM.create(identifier, TextureMapping.layered(identifier2, identifier3), this.modelOutput);
     }
 
-    private void generateLayeredItem(
-        ResourceLocation resourceLocation, ResourceLocation resourceLocation2, ResourceLocation resourceLocation3, ResourceLocation resourceLocation4
-    ) {
-        ModelTemplates.THREE_LAYERED_ITEM
-            .create(resourceLocation, TextureMapping.layered(resourceLocation2, resourceLocation3, resourceLocation4), this.modelOutput);
+    private void generateLayeredItem(Identifier identifier, Identifier identifier2, Identifier identifier3, Identifier identifier4) {
+        ModelTemplates.THREE_LAYERED_ITEM.create(identifier, TextureMapping.layered(identifier2, identifier3, identifier4), this.modelOutput);
     }
 
-    private void generateTrimmableItem(Item item, ResourceKey<EquipmentAsset> resourceKey, ResourceLocation resourceLocation, boolean bl) {
-        ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(item);
-        ResourceLocation resourceLocation3 = TextureMapping.getItemTexture(item);
-        ResourceLocation resourceLocation4 = TextureMapping.getItemTexture(item, "_overlay");
+    private void generateTrimmableItem(Item item, ResourceKey<EquipmentAsset> resourceKey, Identifier identifier, boolean bl) {
+        Identifier identifier2 = ModelLocationUtils.getModelLocation(item);
+        Identifier identifier3 = TextureMapping.getItemTexture(item);
+        Identifier identifier4 = TextureMapping.getItemTexture(item, "_overlay");
         List<SelectItemModel.SwitchCase<ResourceKey<TrimMaterial>>> list = new ArrayList<>(TRIM_MATERIAL_MODELS.size());
 
         for (ItemModelGenerators.TrimMaterialData trimMaterialData : TRIM_MATERIAL_MODELS) {
-            ResourceLocation resourceLocation5 = resourceLocation2.withSuffix("_" + trimMaterialData.assets().base().suffix() + "_trim");
-            ResourceLocation resourceLocation6 = resourceLocation.withSuffix("_" + trimMaterialData.assets().assetId(resourceKey).suffix());
+            Identifier identifier5 = identifier2.withSuffix("_" + trimMaterialData.assets().base().suffix() + "_trim");
+            Identifier identifier6 = identifier.withSuffix("_" + trimMaterialData.assets().assetId(resourceKey).suffix());
             ItemModel.Unbaked unbaked;
             if (bl) {
-                this.generateLayeredItem(resourceLocation5, resourceLocation3, resourceLocation4, resourceLocation6);
-                unbaked = ItemModelUtils.tintedModel(resourceLocation5, new Dye(-6265536));
+                this.generateLayeredItem(identifier5, identifier3, identifier4, identifier6);
+                unbaked = ItemModelUtils.tintedModel(identifier5, new Dye(-6265536));
             } else {
-                this.generateLayeredItem(resourceLocation5, resourceLocation3, resourceLocation6);
-                unbaked = ItemModelUtils.plainModel(resourceLocation5);
+                this.generateLayeredItem(identifier5, identifier3, identifier6);
+                unbaked = ItemModelUtils.plainModel(identifier5);
             }
 
             list.add(ItemModelUtils.when(trimMaterialData.materialKey, unbaked));
@@ -214,11 +211,11 @@ public class ItemModelGenerators {
 
         ItemModel.Unbaked unbaked3;
         if (bl) {
-            ModelTemplates.TWO_LAYERED_ITEM.create(resourceLocation2, TextureMapping.layered(resourceLocation3, resourceLocation4), this.modelOutput);
-            unbaked3 = ItemModelUtils.tintedModel(resourceLocation2, new Dye(-6265536));
+            ModelTemplates.TWO_LAYERED_ITEM.create(identifier2, TextureMapping.layered(identifier3, identifier4), this.modelOutput);
+            unbaked3 = ItemModelUtils.tintedModel(identifier2, new Dye(-6265536));
         } else {
-            ModelTemplates.FLAT_ITEM.create(resourceLocation2, TextureMapping.layer0(resourceLocation3), this.modelOutput);
-            unbaked3 = ItemModelUtils.plainModel(resourceLocation2);
+            ModelTemplates.FLAT_ITEM.create(identifier2, TextureMapping.layer0(identifier3), this.modelOutput);
+            unbaked3 = ItemModelUtils.plainModel(identifier2);
         }
 
         this.itemModelOutput.accept(item, ItemModelUtils.select(new TrimMaterialProperty(), unbaked3, list));
@@ -226,18 +223,18 @@ public class ItemModelGenerators {
 
     private void generateBundleModels(Item item) {
         ItemModel.Unbaked unbaked = ItemModelUtils.plainModel(this.createFlatItemModel(item, ModelTemplates.FLAT_ITEM));
-        ResourceLocation resourceLocation = this.generateBundleCoverModel(item, ModelTemplates.BUNDLE_OPEN_BACK_INVENTORY, "_open_back");
-        ResourceLocation resourceLocation2 = this.generateBundleCoverModel(item, ModelTemplates.BUNDLE_OPEN_FRONT_INVENTORY, "_open_front");
+        Identifier identifier = this.generateBundleCoverModel(item, ModelTemplates.BUNDLE_OPEN_BACK_INVENTORY, "_open_back");
+        Identifier identifier2 = this.generateBundleCoverModel(item, ModelTemplates.BUNDLE_OPEN_FRONT_INVENTORY, "_open_front");
         ItemModel.Unbaked unbaked2 = ItemModelUtils.composite(
-            ItemModelUtils.plainModel(resourceLocation), new BundleSelectedItemSpecialRenderer.Unbaked(), ItemModelUtils.plainModel(resourceLocation2)
+            ItemModelUtils.plainModel(identifier), new BundleSelectedItemSpecialRenderer.Unbaked(), ItemModelUtils.plainModel(identifier2)
         );
         ItemModel.Unbaked unbaked3 = ItemModelUtils.conditional(new BundleHasSelectedItem(), unbaked2, unbaked);
         this.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), unbaked, ItemModelUtils.when(ItemDisplayContext.GUI, unbaked3)));
     }
 
-    private ResourceLocation generateBundleCoverModel(Item item, ModelTemplate modelTemplate, String string) {
-        ResourceLocation resourceLocation = TextureMapping.getItemTexture(item, string);
-        return modelTemplate.create(item, TextureMapping.layer0(resourceLocation), this.modelOutput);
+    private Identifier generateBundleCoverModel(Item item, ModelTemplate modelTemplate, String string) {
+        Identifier identifier = TextureMapping.getItemTexture(item, string);
+        return modelTemplate.create(item, TextureMapping.layer0(identifier), this.modelOutput);
     }
 
     private void generateBow(Item item) {
@@ -362,42 +359,42 @@ public class ItemModelGenerators {
         this.itemModelOutput.accept(item, createFlatModelDispatch(unbaked, unbaked2), new ClientItem.Properties(true, false, 1.9F));
     }
 
-    private void addPotionTint(Item item, ResourceLocation resourceLocation) {
-        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(resourceLocation, new Potion()));
+    private void addPotionTint(Item item, Identifier identifier) {
+        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(identifier, new Potion()));
     }
 
     private void generatePotion(Item item) {
-        ResourceLocation resourceLocation = this.generateLayeredItem(
+        Identifier identifier = this.generateLayeredItem(
             item, ModelLocationUtils.decorateItemModelLocation("potion_overlay"), ModelLocationUtils.getModelLocation(item)
         );
-        this.addPotionTint(item, resourceLocation);
+        this.addPotionTint(item, identifier);
     }
 
     private void generateTippedArrow(Item item) {
-        ResourceLocation resourceLocation = this.generateLayeredItem(
+        Identifier identifier = this.generateLayeredItem(
             item, ModelLocationUtils.getModelLocation(item, "_head"), ModelLocationUtils.getModelLocation(item, "_base")
         );
-        this.addPotionTint(item, resourceLocation);
+        this.addPotionTint(item, identifier);
     }
 
     private void generateDyedItem(Item item, int i) {
-        ResourceLocation resourceLocation = this.createFlatItemModel(item, ModelTemplates.FLAT_ITEM);
-        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(resourceLocation, new Dye(i)));
+        Identifier identifier = this.createFlatItemModel(item, ModelTemplates.FLAT_ITEM);
+        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(identifier, new Dye(i)));
     }
 
     private void generateTwoLayerDyedItem(Item item) {
-        ResourceLocation resourceLocation = TextureMapping.getItemTexture(item);
-        ResourceLocation resourceLocation2 = TextureMapping.getItemTexture(item, "_overlay");
-        ResourceLocation resourceLocation3 = ModelTemplates.FLAT_ITEM.create(item, TextureMapping.layer0(resourceLocation), this.modelOutput);
-        ResourceLocation resourceLocation4 = ModelLocationUtils.getModelLocation(item, "_dyed");
-        ModelTemplates.TWO_LAYERED_ITEM.create(resourceLocation4, TextureMapping.layered(resourceLocation, resourceLocation2), this.modelOutput);
+        Identifier identifier = TextureMapping.getItemTexture(item);
+        Identifier identifier2 = TextureMapping.getItemTexture(item, "_overlay");
+        Identifier identifier3 = ModelTemplates.FLAT_ITEM.create(item, TextureMapping.layer0(identifier), this.modelOutput);
+        Identifier identifier4 = ModelLocationUtils.getModelLocation(item, "_dyed");
+        ModelTemplates.TWO_LAYERED_ITEM.create(identifier4, TextureMapping.layered(identifier, identifier2), this.modelOutput);
         this.itemModelOutput
             .accept(
                 item,
                 ItemModelUtils.conditional(
                     ItemModelUtils.hasComponent(DataComponents.DYED_COLOR),
-                    ItemModelUtils.tintedModel(resourceLocation4, BLANK_LAYER, new Dye(0)),
-                    ItemModelUtils.plainModel(resourceLocation3)
+                    ItemModelUtils.tintedModel(identifier4, BLANK_LAYER, new Dye(0)),
+                    ItemModelUtils.plainModel(identifier3)
                 )
             );
     }
@@ -589,6 +586,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.NETHERITE_SHOVEL, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.NETHERITE_SWORD, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.NETHERITE_NAUTILUS_ARMOR, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.NETHERITE_HORSE_ARMOR, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NETHER_BRICK, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.RESIN_BRICK, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NETHER_STAR, ModelTemplates.FLAT_ITEM);

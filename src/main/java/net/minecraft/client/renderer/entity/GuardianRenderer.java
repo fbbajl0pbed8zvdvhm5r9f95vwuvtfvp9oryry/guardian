@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,8 +27,8 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState, GuardianModel> {
-    private static final ResourceLocation GUARDIAN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian.png");
-    private static final ResourceLocation GUARDIAN_BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/guardian_beam.png");
+    private static final Identifier GUARDIAN_LOCATION = Identifier.withDefaultNamespace("textures/entity/guardian.png");
+    private static final Identifier GUARDIAN_BEAM_LOCATION = Identifier.withDefaultNamespace("textures/entity/guardian_beam.png");
     private static final RenderType BEAM_RENDER_TYPE = RenderTypes.entityCutoutNoCull(GUARDIAN_BEAM_LOCATION);
 
     public GuardianRenderer(EntityRendererProvider.Context context) {
@@ -145,7 +145,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    public ResourceLocation getTextureLocation(GuardianRenderState guardianRenderState) {
+    public Identifier getTextureLocation(GuardianRenderState guardianRenderState) {
         return GUARDIAN_LOCATION;
     }
 

@@ -42,7 +42,7 @@ public class ChunkGenerationEvent extends Event {
 
     public ChunkGenerationEvent(ChunkPos chunkPos, ResourceKey<Level> resourceKey, String string) {
         this.targetStatus = string;
-        this.level = resourceKey.location().toString();
+        this.level = resourceKey.identifier().toString();
         this.chunkPosX = chunkPos.x;
         this.chunkPosZ = chunkPos.z;
         this.worldPosX = chunkPos.getMinBlockX();

@@ -45,7 +45,7 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.ChunkLoadStatusView;
@@ -133,7 +133,7 @@ public class DebugScreenOverlay {
     public void render(GuiGraphics guiGraphics) {
         Options options = this.minecraft.options;
         if (this.minecraft.isGameLoadFinished() && (!options.hideGui || this.minecraft.screen != null)) {
-            Collection<ResourceLocation> collection = this.minecraft.debugEntries.getCurrentlyEnabled();
+            Collection<Identifier> collection = this.minecraft.debugEntries.getCurrentlyEnabled();
             if (!collection.isEmpty()) {
                 guiGraphics.nextStratum();
                 ProfilerFiller profilerFiller = Profiler.get();
@@ -153,7 +153,7 @@ public class DebugScreenOverlay {
 
                 final List<String> list = new ArrayList<>();
                 final List<String> list2 = new ArrayList<>();
-                final Map<ResourceLocation, Collection<String>> map = new LinkedHashMap<>();
+                final Map<Identifier, Collection<String>> map = new LinkedHashMap<>();
                 final List<String> list3 = new ArrayList<>();
                 DebugScreenDisplayer debugScreenDisplayer = new DebugScreenDisplayer() {
                     @Override
@@ -171,19 +171,19 @@ public class DebugScreenOverlay {
                     }
 
                     @Override
-                    public void addToGroup(ResourceLocation resourceLocation, Collection<String> collectionx) {
-                        map.computeIfAbsent(resourceLocation, resourceLocationx -> new ArrayList<>()).addAll(collectionx);
+                    public void addToGroup(Identifier identifier, Collection<String> collectionx) {
+                        map.computeIfAbsent(identifier, identifierx -> new ArrayList<>()).addAll(collectionx);
                     }
 
                     @Override
-                    public void addToGroup(ResourceLocation resourceLocation, String string) {
-                        map.computeIfAbsent(resourceLocation, resourceLocationx -> new ArrayList<>()).add(string);
+                    public void addToGroup(Identifier identifier, String string) {
+                        map.computeIfAbsent(identifier, identifierx -> new ArrayList<>()).add(string);
                     }
                 };
                 Level level = this.getLevel();
 
-                for (ResourceLocation resourceLocation : collection) {
-                    DebugScreenEntry debugScreenEntry = DebugScreenEntries.getEntry(resourceLocation);
+                for (Identifier identifier : collection) {
+                    DebugScreenEntry debugScreenEntry = DebugScreenEntries.getEntry(identifier);
                     if (debugScreenEntry != null) {
                         debugScreenEntry.display(debugScreenDisplayer, level, this.getClientChunk(), this.getServerChunk());
                     }

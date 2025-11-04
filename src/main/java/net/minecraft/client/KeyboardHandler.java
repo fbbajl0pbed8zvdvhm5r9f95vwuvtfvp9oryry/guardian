@@ -16,7 +16,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -38,13 +37,14 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.server.commands.VersionCommand;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -310,7 +310,7 @@ public class KeyboardHandler {
                 String.format(
                     Locale.ROOT,
                     "/execute in %s run tp @s %.2f %.2f %.2f %.2f %.2f",
-                    this.minecraft.player.level().dimension().location(),
+                    this.minecraft.player.level().dimension().identifier(),
                     this.minecraft.player.getX(),
                     this.minecraft.player.getY(),
                     this.minecraft.player.getZ(),
@@ -372,24 +372,24 @@ public class KeyboardHandler {
                     break;
                 case ENTITY:
                     Entity entity = ((EntityHitResult)hitResult).getEntity();
-                    ResourceLocation resourceLocation = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+                    Identifier identifier = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
                     if (bl) {
                         if (bl2) {
                             this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), compoundTagx -> {
-                                this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTagx);
+                                this.copyCreateEntityCommand(identifier, entity.position(), compoundTagx);
                                 this.debugFeedbackTranslated("debug.inspect.server.entity");
                             });
                         } else {
                             try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
                                 TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
                                 entity.saveWithoutId(tagValueOutput);
-                                this.copyCreateEntityCommand(resourceLocation, entity.position(), tagValueOutput.buildResult());
+                                this.copyCreateEntityCommand(identifier, entity.position(), tagValueOutput.buildResult());
                             }
 
                             this.debugFeedbackTranslated("debug.inspect.client.entity");
                         }
                     } else {
-                        this.copyCreateEntityCommand(resourceLocation, entity.position(), null);
+                        this.copyCreateEntityCommand(identifier, entity.position(), null);
                         this.debugFeedbackTranslated("debug.inspect.client.entity");
                     }
             }
@@ -406,15 +406,15 @@ public class KeyboardHandler {
         this.setClipboard(string);
     }
 
-    private void copyCreateEntityCommand(ResourceLocation resourceLocation, Vec3 vec3, @Nullable CompoundTag compoundTag) {
+    private void copyCreateEntityCommand(Identifier identifier, Vec3 vec3, @Nullable CompoundTag compoundTag) {
         String string2;
         if (compoundTag != null) {
             compoundTag.remove("UUID");
             compoundTag.remove("Pos");
             String string = NbtUtils.toPrettyComponent(compoundTag).getString();
-            string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f %s", resourceLocation, vec3.x, vec3.y, vec3.z, string);
+            string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f %s", identifier, vec3.x, vec3.y, vec3.z, string);
         } else {
-            string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f", resourceLocation, vec3.x, vec3.y, vec3.z);
+            string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f", identifier, vec3.x, vec3.y, vec3.z);
         }
 
         this.setClipboard(string2);

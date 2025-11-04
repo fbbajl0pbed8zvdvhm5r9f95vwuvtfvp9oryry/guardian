@@ -27,7 +27,7 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -174,9 +174,9 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
         private static final Component NORMAL_USER_TEXT = Component.translatable("mco.configure.world.invites.normal.tooltip");
         private static final Component OP_TEXT = Component.translatable("mco.configure.world.invites.ops.tooltip");
         private static final Component REMOVE_TEXT = Component.translatable("mco.configure.world.invites.remove.tooltip");
-        private static final ResourceLocation MAKE_OP_SPRITE = ResourceLocation.withDefaultNamespace("player_list/make_operator");
-        private static final ResourceLocation REMOVE_OP_SPRITE = ResourceLocation.withDefaultNamespace("player_list/remove_operator");
-        private static final ResourceLocation REMOVE_PLAYER_SPRITE = ResourceLocation.withDefaultNamespace("player_list/remove_player");
+        private static final Identifier MAKE_OP_SPRITE = Identifier.withDefaultNamespace("player_list/make_operator");
+        private static final Identifier REMOVE_OP_SPRITE = Identifier.withDefaultNamespace("player_list/remove_operator");
+        private static final Identifier REMOVE_PLAYER_SPRITE = Identifier.withDefaultNamespace("player_list/remove_player");
         private static final int ICON_WIDTH = 8;
         private static final int ICON_HEIGHT = 7;
         private final PlayerInfo playerInfo;

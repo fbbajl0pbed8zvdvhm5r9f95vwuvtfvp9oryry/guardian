@@ -13,16 +13,16 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.multiplayer.ClientRegistryLayer;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.PlaceholderLookupProvider;
 import net.minecraft.util.StrictJsonParser;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -33,15 +33,15 @@ public class ClientItemInfoLoader {
 
     public static CompletableFuture<ClientItemInfoLoader.LoadedClientInfos> scheduleLoad(ResourceManager resourceManager, Executor executor) {
         RegistryAccess.Frozen frozen = ClientRegistryLayer.createRegistryAccess().compositeAccess();
-        return CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(() -> LISTER.listMatchingResources(resourceManager), executor)
+        return CompletableFuture.<Map<Identifier, Resource>>supplyAsync(() -> LISTER.listMatchingResources(resourceManager), executor)
             .thenCompose(
                 map -> {
                     List<CompletableFuture<ClientItemInfoLoader.PendingLoad>> list = new ArrayList<>(map.size());
                     map.forEach(
-                        (resourceLocation, resource) -> list.add(
+                        (identifier, resource) -> list.add(
                             CompletableFuture.supplyAsync(
                                 () -> {
-                                    ResourceLocation resourceLocation2 = LISTER.fileToId(resourceLocation);
+                                    Identifier identifier2 = LISTER.fileToId(identifier);
 
                                     try (Reader reader = resource.openAsReader()) {
                                         PlaceholderLookupProvider placeholderLookupProvider = new PlaceholderLookupProvider(frozen);
@@ -50,10 +50,7 @@ public class ClientItemInfoLoader {
                                             .parse(dynamicOps, StrictJsonParser.parse(reader))
                                             .ifError(
                                                 error -> LOGGER.error(
-                                                    "Couldn't parse item model '{}' from pack '{}': {}",
-                                                    resourceLocation2,
-                                                    resource.sourcePackId(),
-                                                    error.message()
+                                                    "Couldn't parse item model '{}' from pack '{}': {}", identifier2, resource.sourcePackId(), error.message()
                                                 )
                                             )
                                             .result()
@@ -63,10 +60,10 @@ public class ClientItemInfoLoader {
                                                     : clientItemx
                                             )
                                             .orElse(null);
-                                        return new ClientItemInfoLoader.PendingLoad(resourceLocation2, clientItem);
+                                        return new ClientItemInfoLoader.PendingLoad(identifier2, clientItem);
                                     } catch (Exception exception) {
-                                        LOGGER.error("Failed to open item model {} from pack '{}'", resourceLocation, resource.sourcePackId(), exception);
-                                        return new ClientItemInfoLoader.PendingLoad(resourceLocation2, null);
+                                        LOGGER.error("Failed to open item model {} from pack '{}'", identifier, resource.sourcePackId(), exception);
+                                        return new ClientItemInfoLoader.PendingLoad(identifier2, null);
                                     }
                                 },
                                 executor
@@ -74,7 +71,7 @@ public class ClientItemInfoLoader {
                         )
                     );
                     return Util.sequence(list).thenApply(listx -> {
-                        Map<ResourceLocation, ClientItem> mapx = new HashMap<>();
+                        Map<Identifier, ClientItem> mapx = new HashMap<>();
 
                         for (ClientItemInfoLoader.PendingLoad pendingLoad : listx) {
                             if (pendingLoad.clientItemInfo != null) {
@@ -89,11 +86,11 @@ public class ClientItemInfoLoader {
     }
 
     @Environment(EnvType.CLIENT)
-    public record LoadedClientInfos(Map<ResourceLocation, ClientItem> contents) {
+    public record LoadedClientInfos(Map<Identifier, ClientItem> contents) {
     }
 
     @Environment(EnvType.CLIENT)
-    record PendingLoad(ResourceLocation id, @Nullable ClientItem clientItemInfo) {
+    record PendingLoad(Identifier id, @Nullable ClientItem clientItemInfo) {
     }
 }
 

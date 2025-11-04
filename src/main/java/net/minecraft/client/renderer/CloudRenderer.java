@@ -23,7 +23,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.ARGB;
@@ -41,10 +41,11 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     private static final int FLAG_INSIDE_FACE = 16;
     private static final int FLAG_USE_TOP_COLOR = 32;
     private static final float CELL_SIZE_IN_BLOCKS = 12.0F;
+    private static final int TICKS_PER_CELL = 400;
+    private static final float BLOCKS_PER_SECOND = 0.6F;
     private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec3().putVec3().get();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/clouds.png");
-    private static final float BLOCKS_PER_SECOND = 0.6F;
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/environment/clouds.png");
     private static final long EMPTY_CELL = 0L;
     private static final int COLOR_OFFSET = 4;
     private static final int NORTH_OFFSET = 3;
@@ -58,7 +59,6 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     private @Nullable CloudStatus prevType;
     private CloudRenderer.@Nullable TextureData texture;
     private int quadCount = 0;
-    private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
     private final MappableRingBuffer ubo = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
     private @Nullable MappableRingBuffer utb;
 
@@ -129,23 +129,23 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
         return (l >> 0 & 1L) != 0L;
     }
 
-    public void render(int i, CloudStatus cloudStatus, float f, Vec3 vec3, float g) {
+    public void render(int i, CloudStatus cloudStatus, float f, Vec3 vec3, long l, float g) {
         if (this.texture != null) {
             int j = Minecraft.getInstance().options.cloudRange().get() * 16;
             int k = Mth.ceil(j / 12.0F);
-            int l = getSizeForCloudDistance(k);
-            if (this.utb == null || this.utb.currentBuffer().size() != l) {
+            int m = getSizeForCloudDistance(k);
+            if (this.utb == null || this.utb.currentBuffer().size() != m) {
                 if (this.utb != null) {
                     this.utb.close();
                 }
 
-                this.utb = new MappableRingBuffer(() -> "Cloud UTB", 258, l);
+                this.utb = new MappableRingBuffer(() -> "Cloud UTB", 258, m);
             }
 
             float h = (float)(f - vec3.y);
-            float m = h + 4.0F;
+            float n = h + 4.0F;
             CloudRenderer.RelativeCameraPos relativeCameraPos;
-            if (m < 0.0F) {
+            if (n < 0.0F) {
                 relativeCameraPos = CloudRenderer.RelativeCameraPos.ABOVE_CLOUDS;
             } else if (h > 0.0F) {
                 relativeCameraPos = CloudRenderer.RelativeCameraPos.BELOW_CLOUDS;
@@ -153,42 +153,40 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                 relativeCameraPos = CloudRenderer.RelativeCameraPos.INSIDE_CLOUDS;
             }
 
-            double d = vec3.x + g * 0.030000001F;
+            float o = (float)(l % (this.texture.width * 400L)) + g;
+            double d = vec3.x + o * 0.030000001F;
             double e = vec3.z + 3.96F;
-            double n = this.texture.width * 12.0;
-            double o = this.texture.height * 12.0;
-            d -= Mth.floor(d / n) * n;
-            e -= Mth.floor(e / o) * o;
-            int p = Mth.floor(d / 12.0);
-            int q = Mth.floor(e / 12.0);
-            float r = (float)(d - p * 12.0F);
-            float s = (float)(e - q * 12.0F);
+            double p = this.texture.width * 12.0;
+            double q = this.texture.height * 12.0;
+            d -= Mth.floor(d / p) * p;
+            e -= Mth.floor(e / q) * q;
+            int r = Mth.floor(d / 12.0);
+            int s = Mth.floor(e / 12.0);
+            float t = (float)(d - r * 12.0F);
+            float u = (float)(e - s * 12.0F);
             boolean bl = cloudStatus == CloudStatus.FANCY;
             RenderPipeline renderPipeline = bl ? RenderPipelines.CLOUDS : RenderPipelines.FLAT_CLOUDS;
             if (this.needsRebuild
-                || p != this.prevCellX
-                || q != this.prevCellZ
+                || r != this.prevCellX
+                || s != this.prevCellZ
                 || relativeCameraPos != this.prevRelativeCameraPos
                 || cloudStatus != this.prevType) {
                 this.needsRebuild = false;
-                this.prevCellX = p;
-                this.prevCellZ = q;
+                this.prevCellX = r;
+                this.prevCellZ = s;
                 this.prevRelativeCameraPos = relativeCameraPos;
                 this.prevType = cloudStatus;
                 this.utb.rotate();
 
                 try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.utb.currentBuffer(), false, true)) {
-                    this.buildMesh(relativeCameraPos, mappedView.data(), p, q, bl, k);
+                    this.buildMesh(relativeCameraPos, mappedView.data(), r, s, bl, k);
                     this.quadCount = mappedView.data().position() / 3;
                 }
             }
 
             if (this.quadCount != 0) {
                 try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.ubo.currentBuffer(), false, true)) {
-                    Std140Builder.intoBuffer(mappedView2.data())
-                        .putVec4(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i))
-                        .putVec3(-r, h, -s)
-                        .putVec3(12.0F, 4.0F, 12.0F);
+                    Std140Builder.intoBuffer(mappedView2.data()).putVec4(ARGB.vector4fFromARGB32(i)).putVec3(-t, h, -u).putVec3(12.0F, 4.0F, 12.0F);
                 }
 
                 GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()

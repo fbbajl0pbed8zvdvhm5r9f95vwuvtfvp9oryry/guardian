@@ -9,12 +9,12 @@ import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.VillagerProfessionLayer;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.npc.Villager;
 
 @Environment(EnvType.CLIENT)
 public class VillagerRenderer extends AgeableMobRenderer<Villager, VillagerRenderState, VillagerModel> {
-    private static final ResourceLocation VILLAGER_BASE_SKIN = ResourceLocation.withDefaultNamespace("textures/entity/villager/villager.png");
+    private static final Identifier VILLAGER_BASE_SKIN = Identifier.withDefaultNamespace("textures/entity/villager/villager.png");
     public static final CustomHeadLayer.Transforms CUSTOM_HEAD_TRANSFORMS = new CustomHeadLayer.Transforms(-0.1171875F, -0.07421875F, 1.0F);
 
     public VillagerRenderer(EntityRendererProvider.Context context) {
@@ -32,7 +32,7 @@ public class VillagerRenderer extends AgeableMobRenderer<Villager, VillagerRende
         this.addLayer(new CrossedArmsItemLayer<>(this));
     }
 
-    public ResourceLocation getTextureLocation(VillagerRenderState villagerRenderState) {
+    public Identifier getTextureLocation(VillagerRenderState villagerRenderState) {
         return VILLAGER_BASE_SKIN;
     }
 

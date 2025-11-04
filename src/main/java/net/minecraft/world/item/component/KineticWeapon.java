@@ -4,11 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import net.minecraft.core.Direction;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -38,9 +39,9 @@ public record KineticWeapon(
 ) {
     public static final Codec<KineticWeapon> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeapon::minReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeapon::maxReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeapon::hitboxMargin),
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeapon::minReach),
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeapon::maxReach),
+                ExtraCodecs.floatRange(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeapon::hitboxMargin),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeapon::contactCooldownTicks),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("delay_ticks", 0).forGetter(KineticWeapon::delayTicks),
                 KineticWeapon.Condition.CODEC.optionalFieldOf("dismount_conditions").forGetter(KineticWeapon::dismountConditions),
@@ -86,8 +87,7 @@ public record KineticWeapon(
             entity = entity.getRootVehicle();
         }
 
-        Vec3 vec3 = entity.getKnownMovement().scale(20.0);
-        return entity.onGround() ? vec3.with(Direction.Axis.Y, 0.0) : vec3;
+        return entity.getKnownSpeed().scale(20.0);
     }
 
     public void makeSound(Entity entity) {
@@ -143,6 +143,9 @@ public record KineticWeapon(
             if (bl) {
                 this.makeHitSound(livingEntity);
                 livingEntity.level().broadcastEntityEvent(livingEntity, (byte)2);
+                if (livingEntity instanceof ServerPlayer serverPlayer) {
+                    CriteriaTriggers.SPEAR_MOBS_TRIGGER.trigger(serverPlayer, livingEntity.stabbedEntities());
+                }
             }
         }
     }

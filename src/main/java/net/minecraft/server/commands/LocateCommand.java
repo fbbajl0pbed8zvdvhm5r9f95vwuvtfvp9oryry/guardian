@@ -9,7 +9,6 @@ import com.mojang.logging.LogUtils;
 import java.time.Duration;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,6 +26,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.biome.Biome;
@@ -168,7 +168,7 @@ public class LocateCommand {
         Duration duration
     ) {
         String string2 = result.unwrap()
-            .map(resourceKey -> resourceKey.location().toString(), tagKey -> "#" + tagKey.location() + " (" + pair.getSecond().getRegisteredName() + ")");
+            .map(resourceKey -> resourceKey.identifier().toString(), tagKey -> "#" + tagKey.location() + " (" + pair.getSecond().getRegisteredName() + ")");
         return showLocateResult(commandSourceStack, blockPos, pair, string, bl, string2, duration);
     }
 

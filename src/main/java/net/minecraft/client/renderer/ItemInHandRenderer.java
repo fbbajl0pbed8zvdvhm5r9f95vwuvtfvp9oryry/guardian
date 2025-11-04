@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -40,9 +40,9 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandRenderer {
-    private static final RenderType MAP_BACKGROUND = RenderTypes.text(ResourceLocation.withDefaultNamespace("textures/map/map_background.png"));
+    private static final RenderType MAP_BACKGROUND = RenderTypes.text(Identifier.withDefaultNamespace("textures/map/map_background.png"));
     private static final RenderType MAP_BACKGROUND_CHECKERBOARD = RenderTypes.text(
-        ResourceLocation.withDefaultNamespace("textures/map/map_background_checkerboard.png")
+        Identifier.withDefaultNamespace("textures/map/map_background_checkerboard.png")
     );
     private static final float ITEM_SWING_X_POS_SCALE = -0.4F;
     private static final float ITEM_SWING_Y_POS_SCALE = 0.2F;
@@ -172,15 +172,11 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(f * -41.0F));
         poseStack.translate(f * 0.3F, -1.1F, 0.45F);
-        ResourceLocation resourceLocation = this.minecraft.player.getSkin().body().texturePath();
+        Identifier identifier = this.minecraft.player.getSkin().body().texturePath();
         if (humanoidArm == HumanoidArm.RIGHT) {
-            avatarRenderer.renderRightHand(
-                poseStack, submitNodeCollector, i, resourceLocation, this.minecraft.player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)
-            );
+            avatarRenderer.renderRightHand(poseStack, submitNodeCollector, i, identifier, this.minecraft.player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
         } else {
-            avatarRenderer.renderLeftHand(
-                poseStack, submitNodeCollector, i, resourceLocation, this.minecraft.player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE)
-            );
+            avatarRenderer.renderLeftHand(poseStack, submitNodeCollector, i, identifier, this.minecraft.player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
 
         poseStack.popPose();
@@ -276,15 +272,11 @@ public class ItemInHandRenderer {
         poseStack.mulPose(Axis.YP.rotationDegrees(h * -135.0F));
         poseStack.translate(h * 5.6F, 0.0F, 0.0F);
         AvatarRenderer<AbstractClientPlayer> avatarRenderer = this.entityRenderDispatcher.getPlayerRenderer(abstractClientPlayer);
-        ResourceLocation resourceLocation = abstractClientPlayer.getSkin().body().texturePath();
+        Identifier identifier = abstractClientPlayer.getSkin().body().texturePath();
         if (bl) {
-            avatarRenderer.renderRightHand(
-                poseStack, submitNodeCollector, i, resourceLocation, abstractClientPlayer.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE)
-            );
+            avatarRenderer.renderRightHand(poseStack, submitNodeCollector, i, identifier, abstractClientPlayer.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
         } else {
-            avatarRenderer.renderLeftHand(
-                poseStack, submitNodeCollector, i, resourceLocation, abstractClientPlayer.isModelPartShown(PlayerModelPart.LEFT_SLEEVE)
-            );
+            avatarRenderer.renderLeftHand(poseStack, submitNodeCollector, i, identifier, abstractClientPlayer.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
     }
 

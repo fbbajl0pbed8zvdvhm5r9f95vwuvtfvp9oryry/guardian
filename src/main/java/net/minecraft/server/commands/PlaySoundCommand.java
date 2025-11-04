@@ -12,13 +12,13 @@ import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -31,13 +31,13 @@ public class PlaySoundCommand {
     private static final SimpleCommandExceptionType ERROR_TOO_FAR = new SimpleCommandExceptionType(Component.translatable("commands.playsound.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        RequiredArgumentBuilder<CommandSourceStack, ResourceLocation> requiredArgumentBuilder = Commands.argument("sound", ResourceLocationArgument.id())
+        RequiredArgumentBuilder<CommandSourceStack, Identifier> requiredArgumentBuilder = Commands.argument("sound", IdentifierArgument.id())
             .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
             .executes(
                 commandContext -> playSound(
                     commandContext.getSource(),
                     getCallingPlayerAsCollection(commandContext.getSource().getPlayer()),
-                    ResourceLocationArgument.getId(commandContext, "sound"),
+                    IdentifierArgument.getId(commandContext, "sound"),
                     SoundSource.MASTER,
                     commandContext.getSource().getPosition(),
                     1.0F,
@@ -59,7 +59,7 @@ public class PlaySoundCommand {
                 commandContext -> playSound(
                     commandContext.getSource(),
                     getCallingPlayerAsCollection(commandContext.getSource().getPlayer()),
-                    ResourceLocationArgument.getId(commandContext, "sound"),
+                    IdentifierArgument.getId(commandContext, "sound"),
                     soundSource,
                     commandContext.getSource().getPosition(),
                     1.0F,
@@ -73,7 +73,7 @@ public class PlaySoundCommand {
                         commandContext -> playSound(
                             commandContext.getSource(),
                             EntityArgument.getPlayers(commandContext, "targets"),
-                            ResourceLocationArgument.getId(commandContext, "sound"),
+                            IdentifierArgument.getId(commandContext, "sound"),
                             soundSource,
                             commandContext.getSource().getPosition(),
                             1.0F,
@@ -87,7 +87,7 @@ public class PlaySoundCommand {
                                 commandContext -> playSound(
                                     commandContext.getSource(),
                                     EntityArgument.getPlayers(commandContext, "targets"),
-                                    ResourceLocationArgument.getId(commandContext, "sound"),
+                                    IdentifierArgument.getId(commandContext, "sound"),
                                     soundSource,
                                     Vec3Argument.getVec3(commandContext, "pos"),
                                     1.0F,
@@ -101,7 +101,7 @@ public class PlaySoundCommand {
                                         commandContext -> playSound(
                                             commandContext.getSource(),
                                             EntityArgument.getPlayers(commandContext, "targets"),
-                                            ResourceLocationArgument.getId(commandContext, "sound"),
+                                            IdentifierArgument.getId(commandContext, "sound"),
                                             soundSource,
                                             Vec3Argument.getVec3(commandContext, "pos"),
                                             commandContext.getArgument("volume", Float.class),
@@ -115,7 +115,7 @@ public class PlaySoundCommand {
                                                 commandContext -> playSound(
                                                     commandContext.getSource(),
                                                     EntityArgument.getPlayers(commandContext, "targets"),
-                                                    ResourceLocationArgument.getId(commandContext, "sound"),
+                                                    IdentifierArgument.getId(commandContext, "sound"),
                                                     soundSource,
                                                     Vec3Argument.getVec3(commandContext, "pos"),
                                                     commandContext.getArgument("volume", Float.class),
@@ -129,7 +129,7 @@ public class PlaySoundCommand {
                                                         commandContext -> playSound(
                                                             commandContext.getSource(),
                                                             EntityArgument.getPlayers(commandContext, "targets"),
-                                                            ResourceLocationArgument.getId(commandContext, "sound"),
+                                                            IdentifierArgument.getId(commandContext, "sound"),
                                                             soundSource,
                                                             Vec3Argument.getVec3(commandContext, "pos"),
                                                             commandContext.getArgument("volume", Float.class),
@@ -151,14 +151,14 @@ public class PlaySoundCommand {
     private static int playSound(
         CommandSourceStack commandSourceStack,
         Collection<ServerPlayer> collection,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         SoundSource soundSource,
         Vec3 vec3,
         float f,
         float g,
         float h
     ) throws CommandSyntaxException {
-        Holder<SoundEvent> holder = Holder.direct(SoundEvent.createVariableRangeEvent(resourceLocation));
+        Holder<SoundEvent> holder = Holder.direct(SoundEvent.createVariableRangeEvent(identifier));
         double d = Mth.square(holder.value().getRange(f));
         ServerLevel serverLevel = commandSourceStack.getLevel();
         long l = serverLevel.getRandom().nextLong();
@@ -194,13 +194,10 @@ public class PlaySoundCommand {
 
         if (o == 1) {
             commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.playsound.success.single", Component.translationArg(resourceLocation), list.getFirst().getDisplayName()),
-                true
+                () -> Component.translatable("commands.playsound.success.single", Component.translationArg(identifier), list.getFirst().getDisplayName()), true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.playsound.success.multiple", Component.translationArg(resourceLocation), o), true
-            );
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.playsound.success.multiple", Component.translationArg(identifier), o), true);
         }
 
         return o;

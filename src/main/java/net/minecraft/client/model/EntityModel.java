@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityModel<T extends EntityRenderState> extends Model<T> {
@@ -17,7 +17,7 @@ public abstract class EntityModel<T extends EntityRenderState> extends Model<T> 
         this(modelPart, RenderTypes::entityCutoutNoCull);
     }
 
-    protected EntityModel(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
+    protected EntityModel(ModelPart modelPart, Function<Identifier, RenderType> function) {
         super(modelPart, function);
     }
 }

@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.searchtree.FullTextSearchTree;
@@ -21,6 +20,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -117,7 +117,7 @@ public class SessionSearchTrees {
                 this.creativeByNameSearch = CompletableFuture.supplyAsync(
                     () -> new FullTextSearchTree<>(
                         itemStack -> getTooltipLines(Stream.of(itemStack), tooltipContext, tooltipFlag),
-                        itemStack -> itemStack.getItemHolder().unwrapKey().map(ResourceKey::location).stream(),
+                        itemStack -> itemStack.getItemHolder().unwrapKey().map(ResourceKey::identifier).stream(),
                         list
                     ),
                     Util.backgroundExecutor()

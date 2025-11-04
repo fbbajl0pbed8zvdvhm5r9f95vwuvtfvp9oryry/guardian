@@ -125,7 +125,7 @@ public class BlendedNoise implements DensityFunction.SimpleFunction {
             o /= 2.0;
         }
 
-        return Mth.clampedLerp(l / 512.0, m / 512.0, q) / 128.0;
+        return Mth.clampedLerp(q, l / 512.0, m / 512.0) / 128.0;
     }
 
     @Override

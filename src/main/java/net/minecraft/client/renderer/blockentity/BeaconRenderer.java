@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BeaconBeamOwner;
@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements BlockEntityRenderer<T, BeaconRenderState> {
-    public static final ResourceLocation BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
+    public static final Identifier BEAM_LOCATION = Identifier.withDefaultNamespace("textures/entity/beacon_beam.png");
     public static final int MAX_RENDER_Y = 2048;
     private static final float BEAM_SCALE_THRESHOLD = 96.0F;
     public static final float SOLID_BEAM_RADIUS = 0.2F;
@@ -74,16 +74,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     }
 
     public static void submitBeaconBeam(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        ResourceLocation resourceLocation,
-        float f,
-        float g,
-        int i,
-        int j,
-        int k,
-        float h,
-        float l
+        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, Identifier identifier, float f, float g, int i, int j, int k, float h, float l
     ) {
         int m = i + j;
         poseStack.pushPose();
@@ -106,7 +97,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         float ab = j * f * (0.5F / h) + z;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
-            RenderTypes.beaconBeam(resourceLocation, false),
+            RenderTypes.beaconBeam(identifier, false),
             (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, k, i, m, 0.0F, q, r, 0.0F, t, 0.0F, 0.0F, w, 0.0F, 1.0F, ab, z)
         );
         poseStack.popPose();
@@ -124,7 +115,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         ab = j * f + z;
         submitNodeCollector.submitCustomGeometry(
             poseStack,
-            RenderTypes.beaconBeam(resourceLocation, true),
+            RenderTypes.beaconBeam(identifier, true),
             (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, ARGB.color(32, k), i, m, p, q, r, s, t, u, v, w, 0.0F, 1.0F, ab, z)
         );
         poseStack.popPose();

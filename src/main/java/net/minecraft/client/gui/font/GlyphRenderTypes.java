@@ -7,25 +7,22 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public record GlyphRenderTypes(RenderType normal, RenderType seeThrough, RenderType polygonOffset, RenderPipeline guiPipeline) {
-    public static GlyphRenderTypes createForIntensityTexture(ResourceLocation resourceLocation) {
+    public static GlyphRenderTypes createForIntensityTexture(Identifier identifier) {
         return new GlyphRenderTypes(
-            RenderTypes.textIntensity(resourceLocation),
-            RenderTypes.textIntensitySeeThrough(resourceLocation),
-            RenderTypes.textIntensityPolygonOffset(resourceLocation),
+            RenderTypes.textIntensity(identifier),
+            RenderTypes.textIntensitySeeThrough(identifier),
+            RenderTypes.textIntensityPolygonOffset(identifier),
             RenderPipelines.GUI_TEXT_INTENSITY
         );
     }
 
-    public static GlyphRenderTypes createForColorTexture(ResourceLocation resourceLocation) {
+    public static GlyphRenderTypes createForColorTexture(Identifier identifier) {
         return new GlyphRenderTypes(
-            RenderTypes.text(resourceLocation),
-            RenderTypes.textSeeThrough(resourceLocation),
-            RenderTypes.textPolygonOffset(resourceLocation),
-            RenderPipelines.GUI_TEXT
+            RenderTypes.text(identifier), RenderTypes.textSeeThrough(identifier), RenderTypes.textPolygonOffset(identifier), RenderPipelines.GUI_TEXT
         );
     }
 

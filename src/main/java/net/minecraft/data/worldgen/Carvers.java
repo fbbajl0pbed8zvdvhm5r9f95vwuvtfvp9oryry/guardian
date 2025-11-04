@@ -2,8 +2,8 @@ package net.minecraft.data.worldgen;
 
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.TrapezoidFloat;
@@ -25,7 +25,7 @@ public class Carvers {
     public static final ResourceKey<ConfiguredWorldCarver<?>> NETHER_CAVE = createKey("nether_cave");
 
     private static ResourceKey<ConfiguredWorldCarver<?>> createKey(String string) {
-        return ResourceKey.create(Registries.CONFIGURED_CARVER, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.CONFIGURED_CARVER, Identifier.withDefaultNamespace(string));
     }
 
     public static void bootstrap(BootstrapContext<ConfiguredWorldCarver<?>> bootstrapContext) {

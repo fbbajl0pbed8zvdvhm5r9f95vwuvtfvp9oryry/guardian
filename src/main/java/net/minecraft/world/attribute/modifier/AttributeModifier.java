@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Map;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.LerpFunction;
 
 public interface AttributeModifier<Subject, Argument> {
     Map<AttributeModifier.OperationId, AttributeModifier<Boolean, ?>> BOOLEAN_LIBRARY = Map.of(
@@ -42,7 +43,9 @@ public interface AttributeModifier<Subject, Argument> {
         AttributeModifier.OperationId.SUBTRACT,
         ColorModifier.SUBTRACT,
         AttributeModifier.OperationId.MULTIPLY,
-        ColorModifier.MULTIPLY
+        ColorModifier.MULTIPLY_RGB,
+        AttributeModifier.OperationId.BLEND_TO_GRAY,
+        ColorModifier.BLEND_TO_GRAY
     );
     Map<AttributeModifier.OperationId, AttributeModifier<Integer, ?>> ARGB_COLOR_LIBRARY = Map.of(
         AttributeModifier.OperationId.ALPHA_BLEND,
@@ -52,7 +55,9 @@ public interface AttributeModifier<Subject, Argument> {
         AttributeModifier.OperationId.SUBTRACT,
         ColorModifier.SUBTRACT,
         AttributeModifier.OperationId.MULTIPLY,
-        ColorModifier.MULTIPLY_ARGB
+        ColorModifier.MULTIPLY_ARGB,
+        AttributeModifier.OperationId.BLEND_TO_GRAY,
+        ColorModifier.BLEND_TO_GRAY
     );
 
     static <Value> AttributeModifier<Value, Value> override() {
@@ -63,12 +68,15 @@ public interface AttributeModifier<Subject, Argument> {
 
     Codec<Argument> argumentCodec(EnvironmentAttribute<Subject> environmentAttribute);
 
+    LerpFunction<Argument> argumentKeyframeLerp(EnvironmentAttribute<Subject> environmentAttribute);
+
     enum OperationId implements StringRepresentable {
         OVERRIDE("override"),
         ALPHA_BLEND("alpha_blend"),
         ADD("add"),
         SUBTRACT("subtract"),
         MULTIPLY("multiply"),
+        BLEND_TO_GRAY("blend_to_gray"),
         MINIMUM("minimum"),
         MAXIMUM("maximum"),
         AND("and"),
@@ -102,6 +110,11 @@ public interface AttributeModifier<Subject, Argument> {
         @Override
         public Codec<Value> argumentCodec(EnvironmentAttribute<Value> environmentAttribute) {
             return environmentAttribute.valueCodec();
+        }
+
+        @Override
+        public LerpFunction<Value> argumentKeyframeLerp(EnvironmentAttribute<Value> environmentAttribute) {
+            return environmentAttribute.type().keyframeLerp();
         }
     }
 }

@@ -9,7 +9,7 @@ import net.minecraft.client.telemetry.events.PerformanceMetricsEvent;
 import net.minecraft.client.telemetry.events.WorldLoadEvent;
 import net.minecraft.client.telemetry.events.WorldLoadTimesEvent;
 import net.minecraft.client.telemetry.events.WorldUnloadEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
@@ -66,11 +66,11 @@ public class WorldSessionTelemetryManager {
     }
 
     public void onAdvancementDone(Level level, AdvancementHolder advancementHolder) {
-        ResourceLocation resourceLocation = advancementHolder.id();
-        if (advancementHolder.value().sendsTelemetryEvent() && "minecraft".equals(resourceLocation.getNamespace())) {
+        Identifier identifier = advancementHolder.id();
+        if (advancementHolder.value().sendsTelemetryEvent() && "minecraft".equals(identifier.getNamespace())) {
             long l = level.getGameTime();
             this.eventSender.send(TelemetryEventType.ADVANCEMENT_MADE, builder -> {
-                builder.put(TelemetryProperty.ADVANCEMENT_ID, resourceLocation.toString());
+                builder.put(TelemetryProperty.ADVANCEMENT_ID, identifier.toString());
                 builder.put(TelemetryProperty.ADVANCEMENT_GAME_TIME, l);
             });
         }

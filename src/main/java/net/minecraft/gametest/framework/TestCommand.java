@@ -28,8 +28,8 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.ResourceSelectorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +42,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundGameTestHighlightPosPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.InCommandFunction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -427,17 +427,15 @@ public class TestCommand {
             .then(
                 Commands.literal("create")
                     .then(
-                        Commands.argument("id", ResourceLocationArgument.id())
+                        Commands.argument("id", IdentifierArgument.id())
                             .suggests(TestCommand::suggestTestFunction)
-                            .executes(
-                                commandContext -> createNewStructure(commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "id"), 5, 5, 5)
-                            )
+                            .executes(commandContext -> createNewStructure(commandContext.getSource(), IdentifierArgument.getId(commandContext, "id"), 5, 5, 5))
                             .then(
                                 Commands.argument("width", IntegerArgumentType.integer())
                                     .executes(
                                         commandContext -> createNewStructure(
                                             commandContext.getSource(),
-                                            ResourceLocationArgument.getId(commandContext, "id"),
+                                            IdentifierArgument.getId(commandContext, "id"),
                                             IntegerArgumentType.getInteger(commandContext, "width"),
                                             IntegerArgumentType.getInteger(commandContext, "width"),
                                             IntegerArgumentType.getInteger(commandContext, "width")
@@ -450,7 +448,7 @@ public class TestCommand {
                                                     .executes(
                                                         commandContext -> createNewStructure(
                                                             commandContext.getSource(),
-                                                            ResourceLocationArgument.getId(commandContext, "id"),
+                                                            IdentifierArgument.getId(commandContext, "id"),
                                                             IntegerArgumentType.getInteger(commandContext, "width"),
                                                             IntegerArgumentType.getInteger(commandContext, "height"),
                                                             IntegerArgumentType.getInteger(commandContext, "depth")
@@ -534,12 +532,12 @@ public class TestCommand {
         }
     }
 
-    private static int createNewStructure(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, int i, int j, int k) throws CommandSyntaxException {
+    private static int createNewStructure(CommandSourceStack commandSourceStack, Identifier identifier, int i, int j, int k) throws CommandSyntaxException {
         if (i <= 48 && j <= 48 && k <= 48) {
             ServerLevel serverLevel = commandSourceStack.getLevel();
             BlockPos blockPos = createTestPositionAround(commandSourceStack);
             TestInstanceBlockEntity testInstanceBlockEntity = StructureUtils.createNewEmptyTest(
-                resourceLocation, blockPos, new Vec3i(i, j, k), Rotation.NONE, serverLevel
+                identifier, blockPos, new Vec3i(i, j, k), Rotation.NONE, serverLevel
             );
             BlockPos blockPos2 = testInstanceBlockEntity.getStructurePos();
             BlockPos blockPos3 = blockPos2.offset(i - 1, 0, k - 1);
@@ -603,9 +601,9 @@ public class TestCommand {
         return !TestInstanceBlockEntity.export(commandSourceStack.getLevel(), holder.value().structure(), commandSourceStack::sendSystemMessage) ? 0 : 1;
     }
 
-    private static boolean verifyStructureExists(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) {
-        if (commandSourceStack.getLevel().getStructureManager().get(resourceLocation).isEmpty()) {
-            commandSourceStack.sendFailure(Component.translatable("commands.test.error.structure_not_found", Component.translationArg(resourceLocation)));
+    private static boolean verifyStructureExists(CommandSourceStack commandSourceStack, Identifier identifier) {
+        if (commandSourceStack.getLevel().getStructureManager().get(identifier).isEmpty()) {
+            commandSourceStack.sendFailure(Component.translatable("commands.test.error.structure_not_found", Component.translationArg(identifier)));
             return false;
         } else {
             return true;

@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -98,10 +98,7 @@ public class AdvancementTab {
         guiGraphics.enableScissor(i, j, i + 234, j + 113);
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(i, j);
-        ResourceLocation resourceLocation = this.display
-            .getBackground()
-            .map(ClientAsset.ResourceTexture::texturePath)
-            .orElse(TextureManager.INTENTIONAL_MISSING_TEXTURE);
+        Identifier identifier = this.display.getBackground().map(ClientAsset.ResourceTexture::texturePath).orElse(TextureManager.INTENTIONAL_MISSING_TEXTURE);
         int k = Mth.floor(this.scrollX);
         int l = Mth.floor(this.scrollY);
         int m = k % 16;
@@ -109,7 +106,7 @@ public class AdvancementTab {
 
         for (int o = -1; o <= 15; o++) {
             for (int p = -1; p <= 8; p++) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, m + 16 * o, n + 16 * p, 0.0F, 0.0F, 16, 16, 16, 16);
+                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, m + 16 * o, n + 16 * p, 0.0F, 0.0F, 16, 16, 16, 16);
             }
         }
 

@@ -8,9 +8,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.SurfaceRuleData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.OverworldBiomeBuilder;
 import net.minecraft.world.level.block.Blocks;
@@ -47,23 +47,19 @@ public record NoiseGeneratorSettings(
     );
     public static final Codec<Holder<NoiseGeneratorSettings>> CODEC = RegistryFileCodec.create(Registries.NOISE_SETTINGS, DIRECT_CODEC);
     public static final ResourceKey<NoiseGeneratorSettings> OVERWORLD = ResourceKey.create(
-        Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("overworld")
+        Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("overworld")
     );
     public static final ResourceKey<NoiseGeneratorSettings> LARGE_BIOMES = ResourceKey.create(
-        Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("large_biomes")
+        Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("large_biomes")
     );
     public static final ResourceKey<NoiseGeneratorSettings> AMPLIFIED = ResourceKey.create(
-        Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("amplified")
+        Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("amplified")
     );
-    public static final ResourceKey<NoiseGeneratorSettings> NETHER = ResourceKey.create(
-        Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("nether")
-    );
-    public static final ResourceKey<NoiseGeneratorSettings> END = ResourceKey.create(Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("end"));
-    public static final ResourceKey<NoiseGeneratorSettings> CAVES = ResourceKey.create(
-        Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("caves")
-    );
+    public static final ResourceKey<NoiseGeneratorSettings> NETHER = ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("nether"));
+    public static final ResourceKey<NoiseGeneratorSettings> END = ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("end"));
+    public static final ResourceKey<NoiseGeneratorSettings> CAVES = ResourceKey.create(Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("caves"));
     public static final ResourceKey<NoiseGeneratorSettings> FLOATING_ISLANDS = ResourceKey.create(
-        Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("floating_islands")
+        Registries.NOISE_SETTINGS, Identifier.withDefaultNamespace("floating_islands")
     );
 
     public boolean isAquifersEnabled() {

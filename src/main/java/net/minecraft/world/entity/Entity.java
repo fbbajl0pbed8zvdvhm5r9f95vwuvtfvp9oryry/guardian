@@ -28,11 +28,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.BlockUtil;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -61,8 +59,8 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SyncedDataHolder;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,9 +75,11 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.debug.DebugEntityBlockIntersection;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueSource;
@@ -257,7 +257,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     private static final EntityDataAccessor<Integer> DATA_TICKS_FROZEN = SynchedEntityData.defineId(Entity.class, EntityDataSerializers.INT);
     private EntityInLevelCallback levelCallback = EntityInLevelCallback.NULL;
     private final VecDeltaCodec packetPositionCodec = new VecDeltaCodec();
-    public boolean hasImpulse;
+    public boolean needsSync;
     public @Nullable PortalProcessor portalProcess;
     private int portalCooldown;
     private boolean invulnerable;
@@ -276,7 +276,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     private float crystalSoundIntensity;
     private int lastCrystalSoundPlayTick;
     private boolean hasVisualFire;
-    private Vec3 lastKnownMovement = Vec3.ZERO;
+    private Vec3 lastKnownSpeed = Vec3.ZERO;
     private @Nullable Vec3 lastKnownPosition;
     private @Nullable BlockState inBlockState = null;
     public static final int MAX_MOVEMENTS_HANDELED_PER_TICK = 100;
@@ -458,6 +458,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     protected void reapplyPosition() {
+        this.lastKnownPosition = null;
         this.setPos(this.position.x, this.position.y, this.position.z);
     }
 
@@ -485,13 +486,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     public void baseTick() {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("entityBaseTick");
-        if (this.lastKnownPosition == null) {
-            this.lastKnownPosition = this.position();
-        }
-
-        Vec3 vec3 = this.position();
-        this.lastKnownMovement = vec3.subtract(this.lastKnownPosition);
-        this.lastKnownPosition = vec3;
+        this.computeSpeed();
         this.inBlockState = null;
         if (this.isPassenger() && this.getVehicle().isRemoved()) {
             this.stopRiding();
@@ -542,6 +537,15 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         }
 
         profilerFiller.pop();
+    }
+
+    protected void computeSpeed() {
+        if (this.lastKnownPosition == null) {
+            this.lastKnownPosition = this.position();
+        }
+
+        this.lastKnownSpeed = this.position().subtract(this.lastKnownPosition);
+        this.lastKnownPosition = this.position();
     }
 
     public void setSharedFlagOnFire(boolean bl) {
@@ -1769,12 +1773,16 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public void push(Vec3 vec3) {
-        this.push(vec3.x, vec3.y, vec3.z);
+        if (vec3.isFinite()) {
+            this.push(vec3.x, vec3.y, vec3.z);
+        }
     }
 
     public void push(double d, double e, double f) {
-        this.setDeltaMovement(this.getDeltaMovement().add(d, e, f));
-        this.hasImpulse = true;
+        if (Double.isFinite(d) && Double.isFinite(e) && Double.isFinite(f)) {
+            this.setDeltaMovement(this.getDeltaMovement().add(d, e, f));
+            this.needsSync = true;
+        }
     }
 
     protected void markHurt() {
@@ -2005,7 +2013,7 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
             Vec3 vec32 = valueInput.read("Motion", Vec3.CODEC).orElse(Vec3.ZERO);
             Vec2 vec2 = valueInput.read("Rotation", Vec2.CODEC).orElse(Vec2.ZERO);
             this.setDeltaMovement(Math.abs(vec32.x) > 10.0 ? 0.0 : vec32.x, Math.abs(vec32.y) > 10.0 ? 0.0 : vec32.y, Math.abs(vec32.z) > 10.0 ? 0.0 : vec32.z);
-            this.hasImpulse = true;
+            this.needsSync = true;
             double d = 3.0000512E7;
             this.setPosRaw(Mth.clamp(vec3.x, -3.0000512E7, 3.0000512E7), Mth.clamp(vec3.y, -2.0E7, 2.0E7), Mth.clamp(vec3.z, -3.0000512E7, 3.0000512E7));
             this.setYRot(vec2.x);
@@ -2061,8 +2069,8 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
 
     protected final @Nullable String getEncodeId() {
         EntityType<?> entityType = this.getType();
-        ResourceLocation resourceLocation = EntityType.getKey(entityType);
-        return !entityType.canSerialize() ? null : resourceLocation.toString();
+        Identifier identifier = EntityType.getKey(entityType);
+        return !entityType.canSerialize() ? null : identifier.toString();
     }
 
     protected abstract void readAdditionalSaveData(ValueInput valueInput);
@@ -2169,7 +2177,11 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
 
                 ItemStack itemStack2 = player.getItemInHand(interactionHand);
                 if (itemStack2.is(Items.LEAD) && !(leashable3.getLeashHolder() instanceof Player)) {
-                    if (!this.level().isClientSide() && leashable3.canHaveALeashAttachedTo(player)) {
+                    if (this.level().isClientSide()) {
+                        return InteractionResult.CONSUME;
+                    }
+
+                    if (leashable3.canHaveALeashAttachedTo(player)) {
                         if (leashable3.isLeashed()) {
                             leashable3.dropLeash();
                         }
@@ -2177,9 +2189,8 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
                         leashable3.setLeashedTo(player, true);
                         this.playSound(SoundEvents.LEAD_TIED);
                         itemStack2.shrink(1);
+                        return InteractionResult.SUCCESS_SERVER;
                     }
-
-                    return InteractionResult.SUCCESS;
                 }
             }
 
@@ -3670,11 +3681,15 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public void setDeltaMovement(Vec3 vec3) {
-        this.deltaMovement = vec3;
+        if (vec3.isFinite()) {
+            this.deltaMovement = vec3;
+        }
     }
 
     public void addDeltaMovement(Vec3 vec3) {
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3));
+        if (vec3.isFinite()) {
+            this.setDeltaMovement(this.getDeltaMovement().add(vec3));
+        }
     }
 
     public void setDeltaMovement(double d, double e, double f) {
@@ -3937,7 +3952,11 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
     }
 
     public Vec3 getKnownMovement() {
-        return this.getControllingPassenger() instanceof Player player && this.isAlive() ? player.getKnownMovement() : this.lastKnownMovement;
+        return this.getControllingPassenger() instanceof Player player && this.isAlive() ? player.getKnownMovement() : this.getDeltaMovement();
+    }
+
+    public Vec3 getKnownSpeed() {
+        return this.getControllingPassenger() instanceof Player player && this.isAlive() ? player.getKnownSpeed() : this.lastKnownSpeed;
     }
 
     public @Nullable ItemStack getWeaponItem() {

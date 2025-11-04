@@ -1,6 +1,6 @@
 package net.minecraft.world.inventory;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,15 +13,13 @@ import org.jspecify.annotations.Nullable;
 class ArmorSlot extends Slot {
     private final LivingEntity owner;
     private final EquipmentSlot slot;
-    private final @Nullable ResourceLocation emptyIcon;
+    private final @Nullable Identifier emptyIcon;
 
-    public ArmorSlot(
-        Container container, LivingEntity livingEntity, EquipmentSlot equipmentSlot, int i, int j, int k, @Nullable ResourceLocation resourceLocation
-    ) {
+    public ArmorSlot(Container container, LivingEntity livingEntity, EquipmentSlot equipmentSlot, int i, int j, int k, @Nullable Identifier identifier) {
         super(container, i, j, k);
         this.owner = livingEntity;
         this.slot = equipmentSlot;
-        this.emptyIcon = resourceLocation;
+        this.emptyIcon = identifier;
     }
 
     @Override
@@ -54,7 +52,7 @@ class ArmorSlot extends Slot {
     }
 
     @Override
-    public @Nullable ResourceLocation getNoItemIcon() {
+    public @Nullable Identifier getNoItemIcon() {
         return this.emptyIcon;
     }
 }

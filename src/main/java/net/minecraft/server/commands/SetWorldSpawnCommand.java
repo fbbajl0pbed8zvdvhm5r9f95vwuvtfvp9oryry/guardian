@@ -59,7 +59,7 @@ public class SetWorldSpawnCommand {
                 blockPos.getZ(),
                 respawnData.yaw(),
                 respawnData.pitch(),
-                serverLevel.dimension().location().toString()
+                serverLevel.dimension().identifier().toString()
             ),
             true
         );

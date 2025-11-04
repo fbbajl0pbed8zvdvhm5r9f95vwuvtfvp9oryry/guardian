@@ -18,7 +18,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.StrictJsonParser;
@@ -35,22 +35,22 @@ public class SpriteSourceList {
     }
 
     public List<SpriteSource.Loader> list(ResourceManager resourceManager) {
-        final Map<ResourceLocation, SpriteSource.DiscardableLoader> map = new HashMap<>();
+        final Map<Identifier, SpriteSource.DiscardableLoader> map = new HashMap<>();
         SpriteSource.Output output = new SpriteSource.Output() {
             @Override
-            public void add(ResourceLocation resourceLocation, SpriteSource.DiscardableLoader discardableLoader) {
-                SpriteSource.DiscardableLoader discardableLoader2 = map.put(resourceLocation, discardableLoader);
+            public void add(Identifier identifier, SpriteSource.DiscardableLoader discardableLoader) {
+                SpriteSource.DiscardableLoader discardableLoader2 = map.put(identifier, discardableLoader);
                 if (discardableLoader2 != null) {
                     discardableLoader2.discard();
                 }
             }
 
             @Override
-            public void removeAll(Predicate<ResourceLocation> predicate) {
-                Iterator<Entry<ResourceLocation, SpriteSource.DiscardableLoader>> iterator = map.entrySet().iterator();
+            public void removeAll(Predicate<Identifier> predicate) {
+                Iterator<Entry<Identifier, SpriteSource.DiscardableLoader>> iterator = map.entrySet().iterator();
 
                 while (iterator.hasNext()) {
-                    Entry<ResourceLocation, SpriteSource.DiscardableLoader> entry = iterator.next();
+                    Entry<Identifier, SpriteSource.DiscardableLoader> entry = iterator.next();
                     if (predicate.test(entry.getKey())) {
                         entry.getValue().discard();
                         iterator.remove();
@@ -65,16 +65,16 @@ public class SpriteSourceList {
         return builder.build();
     }
 
-    public static SpriteSourceList load(ResourceManager resourceManager, ResourceLocation resourceLocation) {
-        ResourceLocation resourceLocation2 = ATLAS_INFO_CONVERTER.idToFile(resourceLocation);
+    public static SpriteSourceList load(ResourceManager resourceManager, Identifier identifier) {
+        Identifier identifier2 = ATLAS_INFO_CONVERTER.idToFile(identifier);
         List<SpriteSource> list = new ArrayList<>();
 
-        for (Resource resource : resourceManager.getResourceStack(resourceLocation2)) {
+        for (Resource resource : resourceManager.getResourceStack(identifier2)) {
             try (BufferedReader bufferedReader = resource.openAsReader()) {
                 Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, StrictJsonParser.parse(bufferedReader));
                 list.addAll(SpriteSources.FILE_CODEC.parse(dynamic).getOrThrow());
             } catch (Exception exception) {
-                LOGGER.error("Failed to parse atlas definition {} in pack {}", resourceLocation2, resource.sourcePackId(), exception);
+                LOGGER.error("Failed to parse atlas definition {} in pack {}", identifier2, resource.sourcePackId(), exception);
             }
         }
 

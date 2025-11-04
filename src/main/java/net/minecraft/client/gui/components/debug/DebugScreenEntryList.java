@@ -20,7 +20,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.datafix.DataFixTypes;
 import org.apache.commons.io.FileUtils;
@@ -31,8 +31,8 @@ import org.slf4j.Logger;
 public class DebugScreenEntryList {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_DEBUG_PROFILE_VERSION = 4649;
-    private Map<ResourceLocation, DebugScreenEntryStatus> allStatuses;
-    private final List<ResourceLocation> currentlyEnabled = new ArrayList<>();
+    private Map<Identifier, DebugScreenEntryStatus> allStatuses;
+    private final List<Identifier> currentlyEnabled = new ArrayList<>();
     private boolean isOverlayVisible = false;
     private @Nullable DebugScreenProfile profile;
     private final File debugProfileFile;
@@ -80,7 +80,7 @@ public class DebugScreenEntryList {
 
     public void loadProfile(DebugScreenProfile debugScreenProfile) {
         this.profile = debugScreenProfile;
-        Map<ResourceLocation, DebugScreenEntryStatus> map = DebugScreenEntries.PROFILES.get(debugScreenProfile);
+        Map<Identifier, DebugScreenEntryStatus> map = DebugScreenEntries.PROFILES.get(debugScreenProfile);
         this.allStatuses = new HashMap<>(map);
         this.rebuildCurrentList();
     }
@@ -90,52 +90,52 @@ public class DebugScreenEntryList {
         this.allStatuses = new HashMap<>(DebugScreenEntries.PROFILES.get(DebugScreenProfile.DEFAULT));
     }
 
-    public DebugScreenEntryStatus getStatus(ResourceLocation resourceLocation) {
-        DebugScreenEntryStatus debugScreenEntryStatus = this.allStatuses.get(resourceLocation);
+    public DebugScreenEntryStatus getStatus(Identifier identifier) {
+        DebugScreenEntryStatus debugScreenEntryStatus = this.allStatuses.get(identifier);
         return debugScreenEntryStatus == null ? DebugScreenEntryStatus.NEVER : debugScreenEntryStatus;
     }
 
-    public boolean isCurrentlyEnabled(ResourceLocation resourceLocation) {
-        return this.currentlyEnabled.contains(resourceLocation);
+    public boolean isCurrentlyEnabled(Identifier identifier) {
+        return this.currentlyEnabled.contains(identifier);
     }
 
-    public void setStatus(ResourceLocation resourceLocation, DebugScreenEntryStatus debugScreenEntryStatus) {
+    public void setStatus(Identifier identifier, DebugScreenEntryStatus debugScreenEntryStatus) {
         this.profile = null;
-        this.allStatuses.put(resourceLocation, debugScreenEntryStatus);
+        this.allStatuses.put(identifier, debugScreenEntryStatus);
         this.rebuildCurrentList();
         this.save();
     }
 
-    public boolean toggleStatus(ResourceLocation resourceLocation) {
-        DebugScreenEntryStatus debugScreenEntryStatus = this.allStatuses.get(resourceLocation);
+    public boolean toggleStatus(Identifier identifier) {
+        DebugScreenEntryStatus debugScreenEntryStatus = this.allStatuses.get(identifier);
         switch (debugScreenEntryStatus) {
             case ALWAYS_ON:
-                this.setStatus(resourceLocation, DebugScreenEntryStatus.NEVER);
+                this.setStatus(identifier, DebugScreenEntryStatus.NEVER);
                 return false;
             case IN_OVERLAY:
                 if (this.isOverlayVisible) {
-                    this.setStatus(resourceLocation, DebugScreenEntryStatus.NEVER);
+                    this.setStatus(identifier, DebugScreenEntryStatus.NEVER);
                     return false;
                 }
 
-                this.setStatus(resourceLocation, DebugScreenEntryStatus.ALWAYS_ON);
+                this.setStatus(identifier, DebugScreenEntryStatus.ALWAYS_ON);
                 return true;
             case NEVER:
                 if (this.isOverlayVisible) {
-                    this.setStatus(resourceLocation, DebugScreenEntryStatus.IN_OVERLAY);
+                    this.setStatus(identifier, DebugScreenEntryStatus.IN_OVERLAY);
                 } else {
-                    this.setStatus(resourceLocation, DebugScreenEntryStatus.ALWAYS_ON);
+                    this.setStatus(identifier, DebugScreenEntryStatus.ALWAYS_ON);
                 }
 
                 return true;
             case null:
             default:
-                this.setStatus(resourceLocation, DebugScreenEntryStatus.ALWAYS_ON);
+                this.setStatus(identifier, DebugScreenEntryStatus.ALWAYS_ON);
                 return true;
         }
     }
 
-    public Collection<ResourceLocation> getCurrentlyEnabled() {
+    public Collection<Identifier> getCurrentlyEnabled() {
         return this.currentlyEnabled;
     }
 
@@ -158,7 +158,7 @@ public class DebugScreenEntryList {
         this.currentlyEnabled.clear();
         boolean bl = Minecraft.getInstance().showOnlyReducedInfo();
 
-        for (Entry<ResourceLocation, DebugScreenEntryStatus> entry : this.allStatuses.entrySet()) {
+        for (Entry<Identifier, DebugScreenEntryStatus> entry : this.allStatuses.entrySet()) {
             if (entry.getValue() == DebugScreenEntryStatus.ALWAYS_ON || this.isOverlayVisible && entry.getValue() == DebugScreenEntryStatus.IN_OVERLAY) {
                 DebugScreenEntry debugScreenEntry = DebugScreenEntries.getEntry(entry.getKey());
                 if (debugScreenEntry != null && debugScreenEntry.isAllowed(bl)) {
@@ -167,7 +167,7 @@ public class DebugScreenEntryList {
             }
         }
 
-        this.currentlyEnabled.sort(ResourceLocation::compareTo);
+        this.currentlyEnabled.sort(Identifier::compareTo);
         this.currentlyEnabledVersion++;
     }
 
@@ -194,9 +194,9 @@ public class DebugScreenEntryList {
     }
 
     @Environment(EnvType.CLIENT)
-    record SerializedOptions(Optional<DebugScreenProfile> profile, Optional<Map<ResourceLocation, DebugScreenEntryStatus>> custom) {
-        private static final Codec<Map<ResourceLocation, DebugScreenEntryStatus>> CUSTOM_ENTRIES_CODEC = Codec.unboundedMap(
-            ResourceLocation.CODEC, DebugScreenEntryStatus.CODEC
+    record SerializedOptions(Optional<DebugScreenProfile> profile, Optional<Map<Identifier, DebugScreenEntryStatus>> custom) {
+        private static final Codec<Map<Identifier, DebugScreenEntryStatus>> CUSTOM_ENTRIES_CODEC = Codec.unboundedMap(
+            Identifier.CODEC, DebugScreenEntryStatus.CODEC
         );
         public static final Codec<DebugScreenEntryList.SerializedOptions> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(

@@ -35,7 +35,6 @@ import java.util.stream.Stream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportType;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -57,8 +56,8 @@ import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.players.SleepStatus;
@@ -72,6 +71,7 @@ import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.LevelDebugSynchronizers;
@@ -84,6 +84,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -114,6 +116,7 @@ import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.StructureManager;
@@ -136,6 +139,7 @@ import net.minecraft.world.level.chunk.storage.EntityStorage;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.entity.EntityPersistentStorage;
@@ -192,6 +196,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     private final ServerLevelData serverLevelData;
     final EntityTickList entityTickList = new EntityTickList();
     private final ServerWaypointManager waypointManager;
+    private final EnvironmentAttributeSystem environmentAttributes;
     private final PersistentEntitySectionManager<Entity> entityManager;
     private final GameEventDispatcher gameEventDispatcher;
     public boolean noSave;
@@ -264,7 +269,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         );
         this.chunkSource.getGeneratorState().ensureStructuresGenerated();
         this.portalForcer = new PortalForcer(this);
-        this.updateSkyBrightness();
         this.prepareWeather();
         this.raids = this.getDataStorage().computeIfAbsent(Raids.getType(this.dimensionTypeRegistration()));
         if (!minecraftServer.isSingleplayer()) {
@@ -295,6 +299,8 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.gameEventDispatcher = new GameEventDispatcher(this);
         this.randomSequences = Objects.requireNonNullElseGet(randomSequences, () -> this.getDataStorage().computeIfAbsent(RandomSequences.TYPE));
         this.waypointManager = new ServerWaypointManager();
+        this.environmentAttributes = EnvironmentAttributeSystem.builder().addDefaultLayers(this).build();
+        this.updateSkyBrightness();
     }
 
     @Deprecated
@@ -318,6 +324,11 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     public StructureManager structureManager() {
         return this.structureManager;
+    }
+
+    @Override
+    public EnvironmentAttributeSystem environmentAttributes() {
+        return this.environmentAttributes;
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
@@ -437,6 +448,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
         this.debugSynchronizers.tick(this.server.debugSubscribers());
         profilerFiller.pop();
+        this.environmentAttributes().invalidateTickCache();
     }
 
     @Override
@@ -673,15 +685,20 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         );
         if (chunkAccess != null) {
             l = chunkAccess.getInhabitedTime();
-            f = this.getMoonBrightness();
+            f = this.getMoonBrightness(blockPos);
         }
 
         return new DifficultyInstance(this.getDifficulty(), this.getDayTime(), l, f);
     }
 
+    public float getMoonBrightness(BlockPos blockPos) {
+        MoonPhase moonPhase = this.environmentAttributes.getValue(EnvironmentAttributes.MOON_PHASE, blockPos);
+        return DimensionType.MOON_BRIGHTNESS_PER_PHASE[moonPhase.index()];
+    }
+
     private void advanceWeatherCycle() {
         boolean bl = this.isRaining();
-        if (this.dimensionType().hasSkyLight()) {
+        if (this.canHaveWeather()) {
             if (this.getGameRules().get(GameRules.ADVANCE_WEATHER)) {
                 int i = this.serverLevelData.getClearWeatherTime();
                 int j = this.serverLevelData.getThunderTime();
@@ -1754,8 +1771,8 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.server.fuelValues();
     }
 
-    public RandomSource getRandomSequence(ResourceLocation resourceLocation) {
-        return this.randomSequences.get(resourceLocation, this.getSeed());
+    public RandomSource getRandomSequence(Identifier identifier) {
+        return this.randomSequences.get(identifier, this.getSeed());
     }
 
     public RandomSequences getRandomSequences() {

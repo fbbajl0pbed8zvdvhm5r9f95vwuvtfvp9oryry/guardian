@@ -188,7 +188,6 @@ public class BiomeTagsProvider extends KeyTagProvider<Biome> {
         this.tag(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL).add(Biomes.WARM_OCEAN);
         this.tag(BiomeTags.WATER_ON_MAP_OUTLINES).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_RIVER).add(Biomes.SWAMP).add(Biomes.MANGROVE_SWAMP);
         this.tag(BiomeTags.WITHOUT_ZOMBIE_SIEGES).add(Biomes.MUSHROOM_FIELDS);
-        this.tag(BiomeTags.WITHOUT_PATROL_SPAWNS).add(Biomes.MUSHROOM_FIELDS);
         this.tag(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS).add(Biomes.THE_VOID);
         this.tag(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)
             .add(Biomes.SNOWY_PLAINS)
@@ -273,6 +272,7 @@ public class BiomeTagsProvider extends KeyTagProvider<Biome> {
             .add(Biomes.JAGGED_PEAKS)
             .add(Biomes.SNOWY_SLOPES)
             .add(Biomes.GROVE);
+        this.tag(BiomeTags.SPAWNS_CORAL_VARIANT_ZOMBIE_NAUTILUS).add(Biomes.WARM_OCEAN);
     }
 }
 

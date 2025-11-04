@@ -115,7 +115,7 @@ public class ServerEntity {
             this.sendDirtyEntityData();
         }
 
-        if (this.tickCount % this.updateInterval == 0 || this.entity.hasImpulse || this.entity.getEntityData().isDirty()) {
+        if (this.tickCount % this.updateInterval == 0 || this.entity.needsSync || this.entity.getEntityData().isDirty()) {
             byte b = Mth.packDegrees(this.entity.getYRot());
             byte c = Mth.packDegrees(this.entity.getXRot());
             boolean bl = Math.abs(b - this.lastSentYRot) >= 1 || Math.abs(c - this.lastSentXRot) >= 1;
@@ -166,7 +166,7 @@ public class ServerEntity {
                     bl5 = true;
                 }
 
-                if (this.entity.hasImpulse || this.trackDelta || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying()) {
+                if (this.entity.needsSync || this.trackDelta || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying()) {
                     Vec3 vec32 = this.entity.getDeltaMovement();
                     double d = vec32.distanceToSqr(this.lastSentMovement);
                     if (d > 1.0E-7 || d > 0.0 && vec32.lengthSqr() == 0.0) {
@@ -210,7 +210,7 @@ public class ServerEntity {
                 this.lastSentYHeadRot = e;
             }
 
-            this.entity.hasImpulse = false;
+            this.entity.needsSync = false;
         }
 
         this.tickCount++;

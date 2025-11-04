@@ -13,20 +13,20 @@ public interface ProjectileDeflection {
         projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-0.5));
         projectile.setYRot(projectile.getYRot() + f);
         projectile.yRotO += f;
-        projectile.hasImpulse = true;
+        projectile.needsSync = true;
     };
     ProjectileDeflection AIM_DEFLECT = (projectile, entity, randomSource) -> {
         if (entity != null) {
             Vec3 vec3 = entity.getLookAngle();
             projectile.setDeltaMovement(vec3);
-            projectile.hasImpulse = true;
+            projectile.needsSync = true;
         }
     };
     ProjectileDeflection MOMENTUM_DEFLECT = (projectile, entity, randomSource) -> {
         if (entity != null) {
             Vec3 vec3 = entity.getDeltaMovement().normalize();
             projectile.setDeltaMovement(vec3);
-            projectile.hasImpulse = true;
+            projectile.needsSync = true;
         }
     };
 

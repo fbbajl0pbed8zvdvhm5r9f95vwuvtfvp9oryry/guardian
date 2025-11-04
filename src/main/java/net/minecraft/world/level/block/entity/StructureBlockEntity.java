@@ -5,19 +5,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -54,7 +54,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     private static final boolean DEFAULT_SHOW_BOUNDING_BOX = true;
     private static final float DEFAULT_INTEGRITY = 1.0F;
     private static final long DEFAULT_SEED = 0L;
-    private @Nullable ResourceLocation structureName;
+    private @Nullable Identifier structureName;
     private String author = "";
     private String metaData = "";
     private BlockPos structurePos = DEFAULT_POS;
@@ -166,11 +166,11 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     public void setStructureName(@Nullable String string) {
-        this.setStructureName(StringUtil.isNullOrEmpty(string) ? null : ResourceLocation.tryParse(string));
+        this.setStructureName(StringUtil.isNullOrEmpty(string) ? null : Identifier.tryParse(string));
     }
 
-    public void setStructureName(@Nullable ResourceLocation resourceLocation) {
-        this.structureName = resourceLocation;
+    public void setStructureName(@Nullable Identifier identifier) {
+        this.structureName = identifier;
     }
 
     public void createdBy(LivingEntity livingEntity) {
@@ -338,14 +338,14 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     public static boolean saveStructure(
-        ServerLevel serverLevel, ResourceLocation resourceLocation, BlockPos blockPos, Vec3i vec3i, boolean bl, String string, boolean bl2, List<Block> list
+        ServerLevel serverLevel, Identifier identifier, BlockPos blockPos, Vec3i vec3i, boolean bl, String string, boolean bl2, List<Block> list
     ) {
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 
         StructureTemplate structureTemplate;
         try {
-            structureTemplate = structureTemplateManager.getOrCreate(resourceLocation);
-        } catch (ResourceLocationException resourceLocationException) {
+            structureTemplate = structureTemplateManager.getOrCreate(identifier);
+        } catch (IdentifierException identifierException) {
             return false;
         }
 
@@ -353,8 +353,8 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         structureTemplate.setAuthor(string);
         if (bl2) {
             try {
-                return structureTemplateManager.save(resourceLocation);
-            } catch (ResourceLocationException resourceLocationException2) {
+                return structureTemplateManager.save(identifier);
+            } catch (IdentifierException identifierException2) {
                 return false;
             }
         } else {
@@ -447,7 +447,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
 
             try {
                 return structureTemplateManager.get(this.structureName).isPresent();
-            } catch (ResourceLocationException resourceLocationException) {
+            } catch (IdentifierException identifierException) {
                 return false;
             }
         } else {

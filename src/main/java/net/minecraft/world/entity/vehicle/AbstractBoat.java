@@ -3,7 +3,6 @@ package net.minecraft.world.entity.vehicle;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.function.Supplier;
-import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +15,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -350,7 +350,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     public float getRowingTime(int i, float f) {
-        return this.getPaddleState(i) ? Mth.clampedLerp(this.paddlePositions[i] - (float) (Math.PI / 8), this.paddlePositions[i], f) : 0.0F;
+        return this.getPaddleState(i) ? Mth.clampedLerp(f, this.paddlePositions[i] - (float) (Math.PI / 8), this.paddlePositions[i]) : 0.0F;
     }
 
     @Override

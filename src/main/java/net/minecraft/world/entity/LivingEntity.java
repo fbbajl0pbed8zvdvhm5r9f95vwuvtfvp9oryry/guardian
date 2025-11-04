@@ -30,8 +30,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import net.minecraft.BlockUtil;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -53,8 +51,8 @@ import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -69,7 +67,9 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Difficulty;
@@ -152,8 +152,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public static final String TAG_DEATH_TIME = "DeathTime";
     public static final String TAG_HURT_BY_TIMESTAMP = "HurtByTimestamp";
     public static final String TAG_HEALTH = "Health";
-    private static final ResourceLocation SPEED_MODIFIER_POWDER_SNOW_ID = ResourceLocation.withDefaultNamespace("powder_snow");
-    private static final ResourceLocation SPRINTING_MODIFIER_ID = ResourceLocation.withDefaultNamespace("sprinting");
+    private static final Identifier SPEED_MODIFIER_POWDER_SNOW_ID = Identifier.withDefaultNamespace("powder_snow");
+    private static final Identifier SPRINTING_MODIFIER_ID = Identifier.withDefaultNamespace("sprinting");
     private static final AttributeModifier SPEED_MODIFIER_SPRINTING = new AttributeModifier(
         SPRINTING_MODIFIER_ID, 0.3F, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
     );
@@ -1444,6 +1444,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 this.stopSleeping();
             }
 
+            this.stopUsingItem();
             if (!this.level().isClientSide() && this.hasCustomName()) {
                 LOGGER.info("Named entity {} died: {}", this, this.getCombatTracker().getDeathMessage().getString());
             }
@@ -1616,7 +1617,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public void knockback(double d, double e, double f) {
         d *= 1.0 - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         if (!(d <= 0.0)) {
-            this.hasImpulse = true;
+            this.needsSync = true;
             Vec3 vec3 = this.getDeltaMovement();
 
             while (e * e + f * f < 1.0E-5F) {
@@ -2274,7 +2275,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 this.addDeltaMovement(new Vec3(-Mth.sin(g) * 0.2, 0.0, Mth.cos(g) * 0.2));
             }
 
-            this.hasImpulse = true;
+            this.needsSync = true;
         }
     }
 
@@ -2731,6 +2732,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         if (this.recentKineticEnemies != null) {
             this.recentKineticEnemies.put(entity, this.level().getGameTime());
         }
+    }
+
+    public int stabbedEntities() {
+        return this.recentKineticEnemies == null ? 0 : this.recentKineticEnemies.size();
     }
 
     public boolean stabAttack(EquipmentSlot equipmentSlot, Entity entity, float f, boolean bl, boolean bl2, boolean bl3) {
@@ -3619,7 +3624,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.setPosToBed(blockPos);
         this.setSleepingPos(blockPos);
         this.setDeltaMovement(Vec3.ZERO);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     private void setPosToBed(BlockPos blockPos) {

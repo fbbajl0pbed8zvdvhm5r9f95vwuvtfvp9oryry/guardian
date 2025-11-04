@@ -21,6 +21,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySelector;
@@ -557,18 +558,15 @@ public class Cat extends TamableAnimal {
         @Override
         public void stop() {
             this.cat.setLying(false);
-            if (this.ownerPlayer.getSleepTimer() >= 100 && this.isMorning() && this.cat.level().getRandom().nextFloat() < 0.7) {
+            if (this.ownerPlayer.getSleepTimer() >= 100
+                && this.cat.level().getRandom().nextFloat()
+                    < this.cat.level().environmentAttributes().getValue(EnvironmentAttributes.CAT_WAKING_UP_GIFT_CHANCE, this.cat.position())) {
                 this.giveMorningGift();
             }
 
             this.onBedTicks = 0;
             this.cat.setRelaxStateOne(false);
             this.cat.getNavigation().stop();
-        }
-
-        private boolean isMorning() {
-            long l = this.cat.level().getDayTime() % 24000L;
-            return l >= 23667L || l < 362L;
         }
 
         private void giveMorningGift() {

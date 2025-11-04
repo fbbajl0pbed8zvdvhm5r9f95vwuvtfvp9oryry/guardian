@@ -30,7 +30,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -145,7 +145,7 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         }
     }
 
-    public ResourceLocation getTextureLocation(AvatarRenderState avatarRenderState) {
+    public Identifier getTextureLocation(AvatarRenderState avatarRenderState) {
         return avatarRenderState.skin.body().texturePath();
     }
 
@@ -270,17 +270,15 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         avatarRenderState.capeFlap = avatarRenderState.capeFlap + Mth.sin(l * 6.0F) * 32.0F * k;
     }
 
-    public void renderRightHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ResourceLocation resourceLocation, boolean bl) {
-        this.renderHand(poseStack, submitNodeCollector, i, resourceLocation, this.model.rightArm, bl);
+    public void renderRightHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, Identifier identifier, boolean bl) {
+        this.renderHand(poseStack, submitNodeCollector, i, identifier, this.model.rightArm, bl);
     }
 
-    public void renderLeftHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ResourceLocation resourceLocation, boolean bl) {
-        this.renderHand(poseStack, submitNodeCollector, i, resourceLocation, this.model.leftArm, bl);
+    public void renderLeftHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, Identifier identifier, boolean bl) {
+        this.renderHand(poseStack, submitNodeCollector, i, identifier, this.model.leftArm, bl);
     }
 
-    private void renderHand(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ResourceLocation resourceLocation, ModelPart modelPart, boolean bl
-    ) {
+    private void renderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, Identifier identifier, ModelPart modelPart, boolean bl) {
         PlayerModel playerModel = this.getModel();
         modelPart.resetPose();
         modelPart.visible = true;
@@ -288,7 +286,7 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         playerModel.rightSleeve.visible = bl;
         playerModel.leftArm.zRot = -0.1F;
         playerModel.rightArm.zRot = 0.1F;
-        submitNodeCollector.submitModelPart(modelPart, poseStack, RenderTypes.entityTranslucent(resourceLocation), i, OverlayTexture.NO_OVERLAY, null);
+        submitNodeCollector.submitModelPart(modelPart, poseStack, RenderTypes.entityTranslucent(identifier), i, OverlayTexture.NO_OVERLAY, null);
     }
 
     protected void setupRotations(AvatarRenderState avatarRenderState, PoseStack poseStack, float f, float g) {

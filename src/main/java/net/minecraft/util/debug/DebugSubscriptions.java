@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.redstone.Orientation;
 
@@ -42,15 +42,15 @@ public class DebugSubscriptions<T> {
     }
 
     private static DebugSubscription<?> registerSimple(String string) {
-        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, ResourceLocation.withDefaultNamespace(string), new DebugSubscription(null));
+        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, Identifier.withDefaultNamespace(string), new DebugSubscription(null));
     }
 
     private static <T> DebugSubscription<T> registerWithValue(String string, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
-        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, ResourceLocation.withDefaultNamespace(string), new DebugSubscription<>(streamCodec));
+        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, Identifier.withDefaultNamespace(string), new DebugSubscription<>(streamCodec));
     }
 
     private static <T> DebugSubscription<T> registerTemporaryValue(String string, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, int i) {
-        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, ResourceLocation.withDefaultNamespace(string), new DebugSubscription<>(streamCodec, i));
+        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, Identifier.withDefaultNamespace(string), new DebugSubscription<>(streamCodec, i));
     }
 }
 

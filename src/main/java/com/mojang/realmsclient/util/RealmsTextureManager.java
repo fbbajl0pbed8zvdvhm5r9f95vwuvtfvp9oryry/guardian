@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
@@ -21,27 +21,27 @@ import org.slf4j.Logger;
 public class RealmsTextureManager {
     private static final Map<String, RealmsTextureManager.RealmsTexture> TEXTURES = Maps.newHashMap();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation TEMPLATE_ICON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/presets/isles.png");
+    private static final Identifier TEMPLATE_ICON_LOCATION = Identifier.withDefaultNamespace("textures/gui/presets/isles.png");
 
-    public static ResourceLocation worldTemplate(String string, @Nullable String string2) {
+    public static Identifier worldTemplate(String string, @Nullable String string2) {
         return string2 == null ? TEMPLATE_ICON_LOCATION : getTexture(string, string2);
     }
 
-    private static ResourceLocation getTexture(String string, String string2) {
+    private static Identifier getTexture(String string, String string2) {
         RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(string);
         if (realmsTexture != null && realmsTexture.image().equals(string2)) {
             return realmsTexture.textureId;
         } else {
             NativeImage nativeImage = loadImage(string2);
             if (nativeImage == null) {
-                ResourceLocation resourceLocation = MissingTextureAtlasSprite.getLocation();
-                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, resourceLocation));
-                return resourceLocation;
+                Identifier identifier = MissingTextureAtlasSprite.getLocation();
+                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, identifier));
+                return identifier;
             } else {
-                ResourceLocation resourceLocation2 = ResourceLocation.fromNamespaceAndPath("realms", "dynamic/" + string);
-                Minecraft.getInstance().getTextureManager().register(resourceLocation2, new DynamicTexture(resourceLocation2::toString, nativeImage));
-                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, resourceLocation2));
-                return resourceLocation2;
+                Identifier identifier2 = Identifier.fromNamespaceAndPath("realms", "dynamic/" + string);
+                Minecraft.getInstance().getTextureManager().register(identifier2, new DynamicTexture(identifier2::toString, nativeImage));
+                TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, identifier2));
+                return identifier2;
             }
         }
     }
@@ -62,7 +62,7 @@ public class RealmsTextureManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public record RealmsTexture(String image, ResourceLocation textureId) {
+    public record RealmsTexture(String image, Identifier textureId) {
     }
 }
 

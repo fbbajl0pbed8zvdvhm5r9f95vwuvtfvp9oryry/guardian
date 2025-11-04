@@ -14,11 +14,11 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.EnterBlockTrigger;
-import net.minecraft.advancements.critereon.ImpossibleTrigger;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.EnterBlockTrigger;
+import net.minecraft.advancements.criterion.ImpossibleTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -31,8 +31,8 @@ import net.minecraft.data.BlockFamily;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -532,7 +532,7 @@ public abstract class RecipeProvider {
             .requires(itemLike2)
             .group(string4)
             .unlockedBy(getHasName(itemLike2), this.has(itemLike2))
-            .save(this.output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(string3)));
+            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(string3)));
         this.shaped(recipeCategory2, itemLike2)
             .define('#', itemLike)
             .pattern("###")
@@ -540,7 +540,7 @@ public abstract class RecipeProvider {
             .pattern("###")
             .group(string2)
             .unlockedBy(getHasName(itemLike), this.has(itemLike))
-            .save(this.output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(string)));
+            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(string)));
     }
 
     protected void copySmithingTemplate(ItemLike itemLike, ItemLike itemLike2) {
@@ -782,7 +782,7 @@ public abstract class RecipeProvider {
                             @Override
                             public void accept(ResourceKey<Recipe<?>> resourceKey, Recipe<?> recipe, @Nullable AdvancementHolder advancementHolder) {
                                 if (!set.add(resourceKey)) {
-                                    throw new IllegalStateException("Duplicate recipe " + resourceKey.location());
+                                    throw new IllegalStateException("Duplicate recipe " + resourceKey.identifier());
                                 }
 
                                 this.saveRecipe(resourceKey, recipe);
@@ -805,7 +805,7 @@ public abstract class RecipeProvider {
                             }
 
                             private void saveRecipe(ResourceKey<Recipe<?>> resourceKey, Recipe<?> recipe) {
-                                list.add(DataProvider.saveStable(cachedOutput, provider, Recipe.CODEC, recipe, pathProvider.json(resourceKey.location())));
+                                list.add(DataProvider.saveStable(cachedOutput, provider, Recipe.CODEC, recipe, pathProvider.json(resourceKey.identifier())));
                             }
 
                             private void saveAdvancement(AdvancementHolder advancementHolder) {

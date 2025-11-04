@@ -17,12 +17,12 @@ public class DiscoveryService {
         List<MethodInfo.Named<?, ?>> list2 = new ArrayList<>(BuiltInRegistries.INCOMING_RPC_METHOD.size() + BuiltInRegistries.OUTGOING_RPC_METHOD.size());
         BuiltInRegistries.INCOMING_RPC_METHOD.listElements().forEach(reference -> {
             if (reference.value().attributes().discoverable()) {
-                list2.add(reference.value().info().named(reference.key().location()));
+                list2.add(reference.value().info().named(reference.key().identifier()));
             }
         });
         BuiltInRegistries.OUTGOING_RPC_METHOD.listElements().forEach(reference -> {
             if (reference.value().attributes().discoverable()) {
-                list2.add(reference.value().info().named(reference.key().location()));
+                list2.add(reference.value().info().named(reference.key().identifier()));
             }
         });
         Map<String, Schema<?>> map = new HashMap<>();

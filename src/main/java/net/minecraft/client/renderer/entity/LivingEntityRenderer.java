@@ -21,7 +21,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -135,16 +135,16 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         return -1;
     }
 
-    public abstract ResourceLocation getTextureLocation(S livingEntityRenderState);
+    public abstract Identifier getTextureLocation(S livingEntityRenderState);
 
     protected @Nullable RenderType getRenderType(S livingEntityRenderState, boolean bl, boolean bl2, boolean bl3) {
-        ResourceLocation resourceLocation = this.getTextureLocation(livingEntityRenderState);
+        Identifier identifier = this.getTextureLocation(livingEntityRenderState);
         if (bl2) {
-            return RenderTypes.itemEntityTranslucentCull(resourceLocation);
+            return RenderTypes.itemEntityTranslucentCull(identifier);
         } else if (bl) {
-            return this.model.renderType(resourceLocation);
+            return this.model.renderType(identifier);
         } else {
-            return bl3 ? RenderTypes.outline(resourceLocation) : null;
+            return bl3 ? RenderTypes.outline(identifier) : null;
         }
     }
 

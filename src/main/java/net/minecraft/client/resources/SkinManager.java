@@ -23,11 +23,11 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Services;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.jspecify.annotations.Nullable;
@@ -169,19 +169,18 @@ public class SkinManager {
 
         private CompletableFuture<ClientAsset.Texture> registerTexture(MinecraftProfileTexture minecraftProfileTexture) {
             String string = Hashing.sha1().hashUnencodedChars(minecraftProfileTexture.getHash()).toString();
-            ResourceLocation resourceLocation = this.getTextureLocation(string);
+            Identifier identifier = this.getTextureLocation(string);
             Path path = this.root.resolve(string.length() > 2 ? string.substring(0, 2) : "xx").resolve(string);
-            return SkinManager.this.skinTextureDownloader
-                .downloadAndRegisterSkin(resourceLocation, path, minecraftProfileTexture.getUrl(), this.type == Type.SKIN);
+            return SkinManager.this.skinTextureDownloader.downloadAndRegisterSkin(identifier, path, minecraftProfileTexture.getUrl(), this.type == Type.SKIN);
         }
 
-        private ResourceLocation getTextureLocation(String string) {
+        private Identifier getTextureLocation(String string) {
             String string2 = switch (this.type) {
                 case SKIN -> "skins";
                 case CAPE -> "capes";
                 case ELYTRA -> "elytra";
             };
-            return ResourceLocation.withDefaultNamespace(string2 + "/" + string);
+            return Identifier.withDefaultNamespace(string2 + "/" + string);
         }
     }
 }

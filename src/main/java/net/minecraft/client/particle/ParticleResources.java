@@ -18,7 +18,6 @@ import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.AtlasManager;
@@ -28,12 +27,13 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
@@ -43,7 +43,7 @@ import org.slf4j.Logger;
 public class ParticleResources implements PreparableReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter PARTICLE_LISTER = FileToIdConverter.json("particles");
-    private final Map<ResourceLocation, ParticleResources.MutableSpriteSet> spriteSets = Maps.newHashMap();
+    private final Map<Identifier, ParticleResources.MutableSpriteSet> spriteSets = Maps.newHashMap();
     private final Int2ObjectMap<ParticleProvider<?>> providers = new Int2ObjectOpenHashMap<>();
     private @Nullable Runnable onReload;
 
@@ -190,21 +190,21 @@ public class ParticleResources implements PreparableReloadListener {
         ResourceManager resourceManager = sharedState.resourceManager();
 
         @Environment(EnvType.CLIENT)
-        record ParticleDefinition(ResourceLocation id, Optional<List<ResourceLocation>> sprites) {
+        record ParticleDefinition(Identifier id, Optional<List<Identifier>> sprites) {
         }
 
-        CompletableFuture<List<ParticleDefinition>> completableFuture = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
+        CompletableFuture<List<ParticleDefinition>> completableFuture = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
                 () -> PARTICLE_LISTER.listMatchingResources(resourceManager), executor
             )
             .thenCompose(
                 map -> {
                     List<CompletableFuture<ParticleDefinition>> list = new ArrayList<>(map.size());
                     map.forEach(
-                        (resourceLocation, resource) -> {
-                            ResourceLocation resourceLocation2 = PARTICLE_LISTER.fileToId(resourceLocation);
+                        (identifier, resource) -> {
+                            Identifier identifier2 = PARTICLE_LISTER.fileToId(identifier);
                             list.add(
                                 CompletableFuture.supplyAsync(
-                                    () -> new ParticleDefinition(resourceLocation2, this.loadParticleDescription(resourceLocation2, resource)), executor
+                                    () -> new ParticleDefinition(identifier2, this.loadParticleDescription(identifier2, resource)), executor
                                 )
                             );
                         }
@@ -222,17 +222,17 @@ public class ParticleResources implements PreparableReloadListener {
             profilerFiller.push("upload");
             SpriteLoader.Preparations preparations = completableFuture2.join();
             profilerFiller.popPush("bindSpriteSets");
-            Set<ResourceLocation> set = new HashSet<>();
+            Set<Identifier> set = new HashSet<>();
             TextureAtlasSprite textureAtlasSprite = preparations.missing();
             completableFuture.join().forEach(particleDefinition -> {
-                Optional<List<ResourceLocation>> optional = particleDefinition.sprites();
+                Optional<List<Identifier>> optional = particleDefinition.sprites();
                 if (!optional.isEmpty()) {
                     List<TextureAtlasSprite> list = new ArrayList<>();
 
-                    for (ResourceLocation resourceLocation : optional.get()) {
-                        TextureAtlasSprite textureAtlasSprite2 = preparations.getSprite(resourceLocation);
+                    for (Identifier identifier : optional.get()) {
+                        TextureAtlasSprite textureAtlasSprite2 = preparations.getSprite(identifier);
                         if (textureAtlasSprite2 == null) {
-                            set.add(resourceLocation);
+                            set.add(identifier);
                             list.add(textureAtlasSprite);
                         } else {
                             list.add(textureAtlasSprite2);
@@ -247,16 +247,16 @@ public class ParticleResources implements PreparableReloadListener {
                 }
             });
             if (!set.isEmpty()) {
-                LOGGER.warn("Missing particle sprites: {}", set.stream().sorted().map(ResourceLocation::toString).collect(Collectors.joining(",")));
+                LOGGER.warn("Missing particle sprites: {}", set.stream().sorted().map(Identifier::toString).collect(Collectors.joining(",")));
             }
 
             profilerFiller.pop();
         }, executor2);
     }
 
-    private Optional<List<ResourceLocation>> loadParticleDescription(ResourceLocation resourceLocation, Resource resource) {
-        if (!this.spriteSets.containsKey(resourceLocation)) {
-            LOGGER.debug("Redundant texture list for particle: {}", resourceLocation);
+    private Optional<List<Identifier>> loadParticleDescription(Identifier identifier, Resource resource) {
+        if (!this.spriteSets.containsKey(identifier)) {
+            LOGGER.debug("Redundant texture list for particle: {}", identifier);
             return Optional.empty();
         }
 
@@ -264,7 +264,7 @@ public class ParticleResources implements PreparableReloadListener {
             ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse(reader));
             return Optional.of(particleDescription.getTextures());
         } catch (IOException iOException) {
-            throw new IllegalStateException("Failed to load description for particle " + resourceLocation, iOException);
+            throw new IllegalStateException("Failed to load description for particle " + identifier, iOException);
         }
     }
 

@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Contract;
@@ -111,7 +111,7 @@ public class GsonHelper {
         if (jsonElement.isJsonPrimitive()) {
             String string2 = jsonElement.getAsString();
             return BuiltInRegistries.ITEM
-                .get(ResourceLocation.parse(string2))
+                .get(Identifier.parse(string2))
                 .orElseThrow(() -> new JsonSyntaxException("Expected " + string + " to be an item, was unknown string '" + string2 + "'"));
         } else {
             throw new JsonSyntaxException("Expected " + string + " to be an item, was " + getType(jsonElement));

@@ -4,13 +4,13 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -1258,19 +1258,19 @@ public class WoodlandMansionPieces {
                 StructurePieceType.WOODLAND_MANSION_PIECE,
                 compoundTag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(
+                identifier -> makeSettings(
                     compoundTag.read("Mi", Mirror.LEGACY_CODEC).orElseThrow(), compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow()
                 )
             );
         }
 
         @Override
-        protected ResourceLocation makeTemplateLocation() {
+        protected Identifier makeTemplateLocation() {
             return makeLocation(this.templateName);
         }
 
-        private static ResourceLocation makeLocation(String string) {
-            return ResourceLocation.withDefaultNamespace("woodland_mansion/" + string);
+        private static Identifier makeLocation(String string) {
+            return Identifier.withDefaultNamespace("woodland_mansion/" + string);
         }
 
         private static StructurePlaceSettings makeSettings(Mirror mirror, Rotation rotation) {

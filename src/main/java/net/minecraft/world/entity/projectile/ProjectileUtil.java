@@ -85,7 +85,7 @@ public final class ProjectileUtil {
         }
 
         AABB aABB = AABB.ofSize(vec32, f, f, f).expandTowards(vec33.subtract(vec32)).inflate(1.0);
-        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec32, vec33, aABB, predicate, f, true);
+        Collection<EntityHitResult> collection = getManyEntityHitResult(level, entity, vec32, vec33, aABB, predicate, f, block, true);
         return !collection.isEmpty() ? Either.right(collection) : Either.left(blockHitResult);
     }
 
@@ -161,21 +161,38 @@ public final class ProjectileUtil {
     public static Collection<EntityHitResult> getManyEntityHitResult(
         Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, boolean bl
     ) {
-        return getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, computeMargin(entity), bl);
+        return getManyEntityHitResult(level, entity, vec3, vec32, aABB, predicate, computeMargin(entity), ClipContext.Block.COLLIDER, bl);
     }
 
     public static Collection<EntityHitResult> getManyEntityHitResult(
-        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f, boolean bl
+        Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate, float f, ClipContext.Block block, boolean bl
     ) {
         List<EntityHitResult> list = new ArrayList<>();
 
         for (Entity entity2 : level.getEntities(entity, aABB, predicate)) {
-            AABB aABB2 = entity2.getBoundingBox().inflate(f);
+            AABB aABB2 = entity2.getBoundingBox();
             if (bl && aABB2.contains(vec3)) {
                 list.add(new EntityHitResult(entity2, vec3));
             } else {
                 Optional<Vec3> optional = aABB2.clip(vec3, vec32);
-                optional.ifPresent(vec3x -> list.add(new EntityHitResult(entity2, vec3x)));
+                if (optional.isPresent()) {
+                    list.add(new EntityHitResult(entity2, optional.get()));
+                } else if (!(f <= 0.0)) {
+                    Optional<Vec3> optional2 = aABB2.inflate(f).clip(vec3, vec32);
+                    if (!optional2.isEmpty()) {
+                        Vec3 vec33 = optional2.get();
+                        Vec3 vec34 = aABB2.getCenter();
+                        BlockHitResult blockHitResult = level.clipIncludingBorder(new ClipContext(vec33, vec34, block, ClipContext.Fluid.NONE, entity));
+                        if (blockHitResult.getType() != HitResult.Type.MISS) {
+                            vec34 = blockHitResult.getLocation();
+                        }
+
+                        Optional<Vec3> optional3 = entity2.getBoundingBox().clip(vec33, vec34);
+                        if (optional3.isPresent()) {
+                            list.add(new EntityHitResult(entity2, optional3.get()));
+                        }
+                    }
+                }
             }
         }
 

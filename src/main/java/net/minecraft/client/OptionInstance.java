@@ -19,7 +19,6 @@ import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractOptionSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -31,7 +30,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.util.OptionEnum;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -115,10 +114,6 @@ public final class OptionInstance<T> {
 
     public static <T> OptionInstance.TooltipSupplier<T> cachedConstantTooltip(Component component) {
         return object -> Tooltip.create(component);
-    }
-
-    public static <T extends OptionEnum> OptionInstance.CaptionBasedToString<T> forOptionEnum() {
-        return (component, optionEnum) -> optionEnum.getCaption();
     }
 
     public AbstractWidget createButton(Options options) {

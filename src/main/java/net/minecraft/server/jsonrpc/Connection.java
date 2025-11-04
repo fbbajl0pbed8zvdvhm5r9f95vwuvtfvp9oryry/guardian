@@ -21,10 +21,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.jsonrpc.methods.EncodeJsonRpcException;
@@ -33,6 +32,7 @@ import net.minecraft.server.jsonrpc.methods.InvalidRequestJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.MethodNotFoundJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.RemoteRpcErrorException;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Util;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -67,7 +67,7 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
                         entry.getValue()
                             .resultFuture()
                             .completeExceptionally(
-                                new ReadTimeoutException("RPC method " + entry.getValue().method().key().location() + " timed out waiting for response")
+                                new ReadTimeoutException("RPC method " + entry.getValue().method().key().identifier() + " timed out waiting for response")
                             );
                     }
 
@@ -145,10 +145,10 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
             int i = this.transactionId.incrementAndGet();
             long l = Util.timeSource.get(TimeUnit.MILLISECONDS);
             this.pendingRequests.put(i, new PendingRpcRequest<>(reference, completableFuture, l + 5000L));
-            this.channel.writeAndFlush(JsonRPCUtils.createRequest(i, reference.key().location(), list));
+            this.channel.writeAndFlush(JsonRPCUtils.createRequest(i, reference.key().identifier(), list));
             return completableFuture;
         } else {
-            this.channel.writeAndFlush(JsonRPCUtils.createRequest(null, reference.key().location(), list));
+            this.channel.writeAndFlush(JsonRPCUtils.createRequest(null, reference.key().identifier(), list));
             return null;
         }
     }
@@ -217,12 +217,12 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
     }
 
     public @Nullable JsonElement dispatchIncomingRequest(String string, @Nullable JsonElement jsonElement) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-        if (resourceLocation == null) {
+        Identifier identifier = Identifier.tryParse(string);
+        if (identifier == null) {
             throw new InvalidRequestJsonRpcException("Failed to parse method value: " + string);
         }
 
-        Optional<IncomingRpcMethod<?, ?>> optional = BuiltInRegistries.INCOMING_RPC_METHOD.getOptional(resourceLocation);
+        Optional<IncomingRpcMethod<?, ?>> optional = BuiltInRegistries.INCOMING_RPC_METHOD.getOptional(identifier);
         if (optional.isEmpty()) {
             throw new MethodNotFoundJsonRpcException("Method not found: " + string);
         }

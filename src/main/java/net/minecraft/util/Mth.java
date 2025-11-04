@@ -4,7 +4,6 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
-import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -25,13 +24,16 @@ public class Mth {
     public static final float RAD_TO_DEG = 180.0F / (float)Math.PI;
     public static final float EPSILON = 1.0E-5F;
     public static final float SQRT_OF_TWO = sqrt(2.0F);
-    private static final float SIN_SCALE = 10430.378F;
     public static final Vector3f Y_AXIS = new Vector3f(0.0F, 1.0F, 0.0F);
     public static final Vector3f X_AXIS = new Vector3f(1.0F, 0.0F, 0.0F);
     public static final Vector3f Z_AXIS = new Vector3f(0.0F, 0.0F, 1.0F);
+    private static final int SIN_QUANTIZATION = 65536;
+    private static final int SIN_MASK = 65535;
+    private static final int COS_OFFSET = 16384;
+    private static final double SIN_SCALE = 10430.378350470453;
     private static final float[] SIN = Util.make(new float[65536], fs -> {
         for (int ix = 0; ix < fs.length; ix++) {
-            fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
+            fs[ix] = (float)Math.sin(ix / 10430.378350470453);
         }
     });
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
@@ -45,12 +47,12 @@ public class Mth {
     private static final double[] ASIN_TAB = new double[257];
     private static final double[] COS_TAB = new double[257];
 
-    public static float sin(float f) {
-        return SIN[(int)(f * 10430.378F) & 65535];
+    public static float sin(double d) {
+        return SIN[(int)((long)(d * 10430.378350470453) & 65535L)];
     }
 
-    public static float cos(float f) {
-        return SIN[(int)(f * 10430.378F + 16384.0F) & 65535];
+    public static float cos(double d) {
+        return SIN[(int)((long)(d * 10430.378350470453 + 16384.0) & 65535L)];
     }
 
     public static float sqrt(float f) {
@@ -112,18 +114,18 @@ public class Mth {
     }
 
     public static double clampedLerp(double d, double e, double f) {
-        if (f < 0.0) {
-            return d;
+        if (d < 0.0) {
+            return e;
         } else {
-            return f > 1.0 ? e : lerp(f, d, e);
+            return d > 1.0 ? f : lerp(d, e, f);
         }
     }
 
     public static float clampedLerp(float f, float g, float h) {
-        if (h < 0.0F) {
-            return f;
+        if (f < 0.0F) {
+            return g;
         } else {
-            return h > 1.0F ? g : lerp(h, f, g);
+            return f > 1.0F ? h : lerp(f, g, h);
         }
     }
 
@@ -613,11 +615,11 @@ public class Mth {
     }
 
     public static double clampedMap(double d, double e, double f, double g, double h) {
-        return clampedLerp(g, h, inverseLerp(d, e, f));
+        return clampedLerp(inverseLerp(d, e, f), g, h);
     }
 
     public static float clampedMap(float f, float g, float h, float i, float j) {
-        return clampedLerp(i, j, inverseLerp(f, g, h));
+        return clampedLerp(inverseLerp(f, g, h), i, j);
     }
 
     public static double map(double d, double e, double f, double g, double h) {

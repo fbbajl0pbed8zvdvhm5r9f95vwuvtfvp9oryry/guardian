@@ -23,12 +23,7 @@ import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
 import org.jspecify.annotations.Nullable;
 
-public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, ScheduledTickAccess {
-    @Override
-    default long dayTime() {
-        return this.getLevelData().getDayTime();
-    }
-
+public interface LevelAccessor extends CommonLevelAccessor, LevelReader, ScheduledTickAccess {
     long nextSubTickCount();
 
     @Override

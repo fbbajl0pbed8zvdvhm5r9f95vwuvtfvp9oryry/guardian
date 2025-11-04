@@ -10,23 +10,23 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public class LivingEntityEmissiveLayer<S extends LivingEntityRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
-    private final Function<S, ResourceLocation> textureProvider;
+    private final Function<S, Identifier> textureProvider;
     private final LivingEntityEmissiveLayer.AlphaFunction<S> alphaFunction;
     private final M model;
-    private final Function<ResourceLocation, RenderType> bufferProvider;
+    private final Function<Identifier, RenderType> bufferProvider;
     private final boolean alwaysVisible;
 
     public LivingEntityEmissiveLayer(
         RenderLayerParent<S, M> renderLayerParent,
-        Function<S, ResourceLocation> function,
+        Function<S, Identifier> function,
         LivingEntityEmissiveLayer.AlphaFunction<S> alphaFunction,
         M entityModel,
-        Function<ResourceLocation, RenderType> function2,
+        Function<Identifier, RenderType> function2,
         boolean bl
     ) {
         super(renderLayerParent);

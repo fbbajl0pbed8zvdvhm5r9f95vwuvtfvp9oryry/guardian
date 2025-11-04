@@ -1121,8 +1121,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     private boolean isSprintingPossible(boolean bl) {
         return !this.isMobilityRestricted()
-            && this.hasEnoughFoodToSprint()
-            && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
+            && (this.isPassenger() ? this.vehicleCanSprint(this.getVehicle()) : this.hasEnoughFoodToDoExhaustiveManoeuvres())
             && (bl || !this.isInShallowWater());
     }
 
@@ -1137,10 +1136,6 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     private boolean vehicleCanSprint(Entity entity) {
         return entity.canSprint() && entity.isLocalInstanceAuthoritative();
-    }
-
-    private boolean hasEnoughFoodToSprint() {
-        return this.isPassenger() || this.getFoodData().hasEnoughFood() || this.getAbilities().mayfly;
     }
 
     public float getWaterVision() {

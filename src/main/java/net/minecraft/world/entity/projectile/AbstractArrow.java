@@ -274,12 +274,12 @@ public abstract class AbstractArrow extends Projectile {
             if (arrayList.isEmpty()) {
                 if (this.isAlive() && blockHitResult.getType() != HitResult.Type.MISS) {
                     this.hitTargetOrDeflectSelf(blockHitResult);
-                    this.hasImpulse = true;
+                    this.needsSync = true;
                 }
                 break;
             } else if (this.isAlive() && !this.noPhysics) {
                 ProjectileDeflection projectileDeflection = this.hitTargetsOrDeflectSelf(arrayList);
-                this.hasImpulse = true;
+                this.needsSync = true;
                 if (this.getPierceLevel() > 0 && projectileDeflection == ProjectileDeflection.NONE) {
                     continue;
                 }

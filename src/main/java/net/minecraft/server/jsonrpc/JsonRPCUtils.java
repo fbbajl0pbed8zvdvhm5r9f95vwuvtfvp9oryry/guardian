@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.jspecify.annotations.Nullable;
 
@@ -20,14 +20,14 @@ public class JsonRPCUtils {
         return jsonObject;
     }
 
-    public static JsonObject createRequest(@Nullable Integer integer, ResourceLocation resourceLocation, List<JsonElement> list) {
+    public static JsonObject createRequest(@Nullable Integer integer, Identifier identifier, List<JsonElement> list) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("jsonrpc", "2.0");
         if (integer != null) {
             jsonObject.addProperty("id", integer);
         }
 
-        jsonObject.addProperty("method", resourceLocation.toString());
+        jsonObject.addProperty("method", identifier.toString());
         if (!list.isEmpty()) {
             JsonArray jsonArray = new JsonArray(list.size());
 

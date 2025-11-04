@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -28,8 +27,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.DependantName;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -37,6 +36,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -103,8 +103,8 @@ public class Item implements FeatureElement, ItemLike {
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<Item>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.ITEM);
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
-    public static final ResourceLocation BASE_ATTACK_DAMAGE_ID = ResourceLocation.withDefaultNamespace("base_attack_damage");
-    public static final ResourceLocation BASE_ATTACK_SPEED_ID = ResourceLocation.withDefaultNamespace("base_attack_speed");
+    public static final Identifier BASE_ATTACK_DAMAGE_ID = Identifier.withDefaultNamespace("base_attack_damage");
+    public static final Identifier BASE_ATTACK_SPEED_ID = Identifier.withDefaultNamespace("base_attack_speed");
     public static final int DEFAULT_MAX_STACK_SIZE = 64;
     public static final int ABSOLUTE_MAX_STACK_SIZE = 99;
     public static final int MAX_BAR_WIDTH = 13;
@@ -366,14 +366,14 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     public static class Properties {
-        private static final DependantName<Item, String> BLOCK_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("block", resourceKey.location());
-        private static final DependantName<Item, String> ITEM_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("item", resourceKey.location());
+        private static final DependantName<Item, String> BLOCK_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("block", resourceKey.identifier());
+        private static final DependantName<Item, String> ITEM_DESCRIPTION_ID = resourceKey -> Util.makeDescriptionId("item", resourceKey.identifier());
         private final DataComponentMap.Builder components = DataComponentMap.builder().addAll(DataComponents.COMMON_ITEM_COMPONENTS);
         @Nullable Item craftingRemainingItem;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         private @Nullable ResourceKey<Item> id;
         private DependantName<Item, String> descriptionId = ITEM_DESCRIPTION_ID;
-        private final DependantName<Item, ResourceLocation> model = ResourceKey::location;
+        private final DependantName<Item, Identifier> model = ResourceKey::identifier;
 
         public Item.Properties food(FoodProperties foodProperties) {
             return this.food(foodProperties, Consumables.DEFAULT_FOOD);
@@ -474,7 +474,7 @@ public class Item implements FeatureElement, ItemLike {
                     new KineticWeapon(
                         2.0F,
                         4.5F,
-                        0.25F,
+                        0.125F,
                         10,
                         (int)(h * 20.0F),
                         KineticWeapon.Condition.ofAttackerSpeed((int)(i * 20.0F), j),
@@ -619,7 +619,7 @@ public class Item implements FeatureElement, ItemLike {
             return this.descriptionId.get(Objects.requireNonNull(this.id, "Item id not set"));
         }
 
-        public ResourceLocation effectiveModel() {
+        public Identifier effectiveModel() {
             return this.model.get(Objects.requireNonNull(this.id, "Item id not set"));
         }
 
@@ -632,11 +632,8 @@ public class Item implements FeatureElement, ItemLike {
             return this.component(DataComponents.ATTRIBUTE_MODIFIERS, itemAttributeModifiers);
         }
 
-        DataComponentMap buildAndValidateComponents(Component component, ResourceLocation resourceLocation) {
-            DataComponentMap dataComponentMap = this.components
-                .set(DataComponents.ITEM_NAME, component)
-                .set(DataComponents.ITEM_MODEL, resourceLocation)
-                .build();
+        DataComponentMap buildAndValidateComponents(Component component, Identifier identifier) {
+            DataComponentMap dataComponentMap = this.components.set(DataComponents.ITEM_NAME, component).set(DataComponents.ITEM_MODEL, identifier).build();
             if (dataComponentMap.has(DataComponents.DAMAGE) && dataComponentMap.getOrDefault(DataComponents.MAX_STACK_SIZE, 1) > 1) {
                 throw new IllegalStateException("Item cannot have both durability and be stackable");
             } else {

@@ -27,8 +27,8 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
@@ -822,9 +822,9 @@ public class StructureTemplate {
     public record JigsawBlockInfo(
         StructureTemplate.StructureBlockInfo info,
         JigsawBlockEntity.JointType jointType,
-        ResourceLocation name,
+        Identifier name,
         ResourceKey<StructureTemplatePool> pool,
-        ResourceLocation target,
+        Identifier target,
         int placementPriority,
         int selectionPriority
     ) {
@@ -833,9 +833,9 @@ public class StructureTemplate {
             return new StructureTemplate.JigsawBlockInfo(
                 structureBlockInfo,
                 StructureTemplate.getJointType(compoundTag, structureBlockInfo.state()),
-                compoundTag.read("name", ResourceLocation.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
+                compoundTag.read("name", Identifier.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
                 compoundTag.read("pool", JigsawBlockEntity.POOL_CODEC).orElse(Pools.EMPTY),
-                compoundTag.read("target", ResourceLocation.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
+                compoundTag.read("target", Identifier.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
                 compoundTag.getIntOr("placement_priority", 0),
                 compoundTag.getIntOr("selection_priority", 0)
             );
@@ -849,7 +849,7 @@ public class StructureTemplate {
                 this.info.pos,
                 this.info.state,
                 this.name,
-                this.pool.location(),
+                this.pool.identifier(),
                 this.target,
                 this.placementPriority,
                 this.selectionPriority,

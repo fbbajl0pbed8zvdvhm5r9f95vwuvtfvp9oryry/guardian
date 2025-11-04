@@ -24,7 +24,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -64,11 +63,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
@@ -105,7 +105,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
-    private static final ResourceLocation BLUR_POST_CHAIN_ID = ResourceLocation.withDefaultNamespace("blur");
+    private static final Identifier BLUR_POST_CHAIN_ID = Identifier.withDefaultNamespace("blur");
     public static final int MAX_BLUR_RADIUS = 10;
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final float PROJECTION_Z_NEAR = 0.05F;
@@ -130,8 +130,8 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private long lastActiveTime = Util.getMillis();
     private final LightTexture lightTexture;
     private final OverlayTexture overlayTexture = new OverlayTexture();
-    private boolean panoramicMode;
-    protected final CubeMap cubeMap = new CubeMap(ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama"));
+    private @Nullable PanoramicScreenshotParameters panoramicScreenshotParameters;
+    protected final CubeMap cubeMap = new CubeMap(Identifier.withDefaultNamespace("textures/gui/title/background/panorama"));
     protected final PanoramaRenderer panorama = new PanoramaRenderer(this.cubeMap);
     private final CrossFrameResourcePool resourcePool = new CrossFrameResourcePool(3);
     private final FogRenderer fogRenderer = new FogRenderer();
@@ -140,7 +140,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private final LevelRenderState levelRenderState = new LevelRenderState();
     private final SubmitNodeStorage submitNodeStorage;
     private final FeatureRenderDispatcher featureRenderDispatcher;
-    private @Nullable ResourceLocation postEffectId;
+    private @Nullable Identifier postEffectId;
     private boolean effectActive;
     private final Camera mainCamera = new Camera();
     private final Lighting lighting = new Lighting();
@@ -214,12 +214,16 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         this.renderBlockOutline = bl;
     }
 
-    public void setPanoramicMode(boolean bl) {
-        this.panoramicMode = bl;
+    public void setPanoramicScreenshotParameters(@Nullable PanoramicScreenshotParameters panoramicScreenshotParameters) {
+        this.panoramicScreenshotParameters = panoramicScreenshotParameters;
+    }
+
+    public @Nullable PanoramicScreenshotParameters getPanoramicScreenshotParameters() {
+        return this.panoramicScreenshotParameters;
     }
 
     public boolean isPanoramicMode() {
-        return this.panoramicMode;
+        return this.panoramicScreenshotParameters != null;
     }
 
     public void clearPostEffect() {
@@ -234,13 +238,13 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     public void checkEntityPostEffect(@Nullable Entity entity) {
         switch (entity) {
             case Creeper creeper:
-                this.setPostEffect(ResourceLocation.withDefaultNamespace("creeper"));
+                this.setPostEffect(Identifier.withDefaultNamespace("creeper"));
                 break;
             case Spider spider:
-                this.setPostEffect(ResourceLocation.withDefaultNamespace("spider"));
+                this.setPostEffect(Identifier.withDefaultNamespace("spider"));
                 break;
             case EnderMan enderMan:
-                this.setPostEffect(ResourceLocation.withDefaultNamespace("invert"));
+                this.setPostEffect(Identifier.withDefaultNamespace("invert"));
                 break;
             case null:
             default:
@@ -248,8 +252,8 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         }
     }
 
-    private void setPostEffect(ResourceLocation resourceLocation) {
-        this.postEffectId = resourceLocation;
+    private void setPostEffect(Identifier identifier) {
+        this.postEffectId = identifier;
         this.effectActive = true;
     }
 
@@ -262,13 +266,13 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     public void preloadUiShader(ResourceProvider resourceProvider) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        ShaderSource shaderSource = (resourceLocation, shaderType) -> {
-            ResourceLocation resourceLocation2 = shaderType.idConverter().idToFile(resourceLocation);
+        ShaderSource shaderSource = (identifier, shaderType) -> {
+            Identifier identifier2 = shaderType.idConverter().idToFile(identifier);
 
-            try (Reader reader = resourceProvider.getResourceOrThrow(resourceLocation2).openAsReader()) {
+            try (Reader reader = resourceProvider.getResourceOrThrow(identifier2).openAsReader()) {
                 return IOUtils.toString(reader);
             } catch (IOException iOException) {
-                LOGGER.error("Coudln't preload {} shader {}: {}", shaderType, resourceLocation, iOException);
+                LOGGER.error("Coudln't preload {} shader {}: {}", shaderType, identifier, iOException);
                 return null;
             }
         };
@@ -317,7 +321,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         }
     }
 
-    public @Nullable ResourceLocation currentPostEffect() {
+    public @Nullable Identifier currentPostEffect() {
         return this.postEffectId;
     }
 
@@ -390,7 +394,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     }
 
     private float getFov(Camera camera, float f, boolean bl) {
-        if (this.panoramicMode) {
+        if (this.isPanoramicMode()) {
             return 90.0F;
         }
 
@@ -448,7 +452,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     }
 
     private void renderItemInHand(float f, boolean bl, Matrix4f matrix4f) {
-        if (!this.panoramicMode) {
+        if (!this.isPanoramicMode()) {
             this.featureRenderDispatcher.renderAllFeatures();
             this.renderBuffers.bufferSource().endBatch();
             PoseStack poseStack = new PoseStack();
@@ -761,7 +765,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     public void renderLevel(DeltaTracker deltaTracker) {
         float f = deltaTracker.getGameTimeDeltaPartialTick(true);
         LocalPlayer localPlayer = this.minecraft.player;
-        this.lightTexture.updateLightTexture(f);
+        this.lightTexture.updateLightTexture(1.0F);
         this.pick(f);
         ProfilerFiller profilerFiller = Profiler.get();
         boolean bl = this.shouldRenderBlockOutline();
@@ -923,7 +927,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     public void setLevel(@Nullable ClientLevel clientLevel) {
         if (clientLevel != null) {
-            this.lighting.updateLevel(clientLevel.effects().constantAmbientLight());
+            this.lighting.updateLevel(clientLevel.dimensionType().cardinalLightType());
         }
     }
 

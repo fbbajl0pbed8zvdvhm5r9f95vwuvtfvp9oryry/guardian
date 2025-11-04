@@ -9,7 +9,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.DrownedOuterLayer;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Drowned;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class DrownedRenderer extends AbstractZombieRenderer<Drowned, ZombieRenderState, DrownedModel> {
-    private static final ResourceLocation DROWNED_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/zombie/drowned.png");
+    private static final Identifier DROWNED_LOCATION = Identifier.withDefaultNamespace("textures/entity/zombie/drowned.png");
 
     public DrownedRenderer(EntityRendererProvider.Context context) {
         super(
@@ -36,7 +36,7 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, ZombieRende
     }
 
     @Override
-    public ResourceLocation getTextureLocation(ZombieRenderState zombieRenderState) {
+    public Identifier getTextureLocation(ZombieRenderState zombieRenderState) {
         return DROWNED_LOCATION;
     }
 

@@ -6,8 +6,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.jspecify.annotations.Nullable;
 
@@ -16,7 +16,7 @@ public interface Holder<T> {
 
     boolean isBound();
 
-    boolean is(ResourceLocation resourceLocation);
+    boolean is(Identifier identifier);
 
     boolean is(ResourceKey<T> resourceKey);
 
@@ -38,7 +38,7 @@ public interface Holder<T> {
     boolean canSerializeIn(HolderOwner<T> holderOwner);
 
     default String getRegisteredName() {
-        return this.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("[unregistered]");
+        return this.unwrapKey().map(resourceKey -> resourceKey.identifier().toString()).orElse("[unregistered]");
     }
 
     static <T> Holder<T> direct(T object) {
@@ -52,7 +52,7 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean is(ResourceLocation resourceLocation) {
+        public boolean is(Identifier identifier) {
             return false;
         }
 
@@ -153,8 +153,8 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean is(ResourceLocation resourceLocation) {
-            return this.key().location().equals(resourceLocation);
+        public boolean is(Identifier identifier) {
+            return this.key().identifier().equals(identifier);
         }
 
         @Override

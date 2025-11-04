@@ -4,12 +4,10 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -376,34 +374,25 @@ public class ItemBlockRenderTypes {
     public static RenderType getMovingBlockRenderType(BlockState blockState) {
         Block block = blockState.getBlock();
         if (block instanceof LeavesBlock) {
-            return cutoutLeaves ? RenderTypes.cutout() : RenderTypes.solid();
+            return cutoutLeaves ? RenderTypes.cutoutMovingBlock() : RenderTypes.solidMovingBlock();
         }
 
         ChunkSectionLayer chunkSectionLayer = TYPE_BY_BLOCK.get(block);
         if (chunkSectionLayer != null) {
             return switch (chunkSectionLayer) {
-                case SOLID -> RenderTypes.solid();
-                case CUTOUT -> RenderTypes.cutout();
+                case SOLID -> RenderTypes.solidMovingBlock();
+                case CUTOUT -> RenderTypes.cutoutMovingBlock();
                 case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
-                case TRIPWIRE -> RenderTypes.tripwire();
+                case TRIPWIRE -> RenderTypes.tripwireMovingBlock();
             };
         } else {
-            return RenderTypes.solid();
+            return RenderTypes.solidMovingBlock();
         }
     }
 
     public static RenderType getRenderType(BlockState blockState) {
         ChunkSectionLayer chunkSectionLayer = getChunkRenderType(blockState);
-        return chunkSectionLayer == ChunkSectionLayer.TRANSLUCENT ? Sheets.translucentItemSheet() : Sheets.cutoutBlockSheet();
-    }
-
-    public static RenderType getRenderType(ItemStack itemStack) {
-        if (itemStack.getItem() instanceof BlockItem blockItem) {
-            Block block = blockItem.getBlock();
-            return getRenderType(block.defaultBlockState());
-        } else {
-            return Sheets.translucentItemSheet();
-        }
+        return chunkSectionLayer == ChunkSectionLayer.TRANSLUCENT ? Sheets.translucentBlockItemSheet() : Sheets.cutoutBlockSheet();
     }
 
     public static ChunkSectionLayer getRenderLayer(FluidState fluidState) {

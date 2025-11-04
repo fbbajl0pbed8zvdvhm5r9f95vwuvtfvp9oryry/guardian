@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Crackiness;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
@@ -25,13 +25,13 @@ public class WolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
     private final WolfModel adultModel;
     private final WolfModel babyModel;
     private final EquipmentLayerRenderer equipmentRenderer;
-    private static final Map<Crackiness.Level, ResourceLocation> ARMOR_CRACK_LOCATIONS = Map.of(
+    private static final Map<Crackiness.Level, Identifier> ARMOR_CRACK_LOCATIONS = Map.of(
         Crackiness.Level.LOW,
-        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_low.png"),
+        Identifier.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_low.png"),
         Crackiness.Level.MEDIUM,
-        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_medium.png"),
+        Identifier.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_medium.png"),
         Crackiness.Level.HIGH,
-        ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_high.png")
+        Identifier.withDefaultNamespace("textures/entity/wolf/wolf_armor_crackiness_high.png")
     );
 
     public WolfArmorLayer(
@@ -69,16 +69,9 @@ public class WolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
     ) {
         Crackiness.Level level = Crackiness.WOLF_ARMOR.byDamage(itemStack);
         if (level != Crackiness.Level.NONE) {
-            ResourceLocation resourceLocation = ARMOR_CRACK_LOCATIONS.get(level);
+            Identifier identifier = ARMOR_CRACK_LOCATIONS.get(level);
             submitNodeCollector.submitModel(
-                model,
-                wolfRenderState,
-                poseStack,
-                RenderTypes.armorTranslucent(resourceLocation),
-                i,
-                OverlayTexture.NO_OVERLAY,
-                wolfRenderState.outlineColor,
-                null
+                model, wolfRenderState, poseStack, RenderTypes.armorTranslucent(identifier), i, OverlayTexture.NO_OVERLAY, wolfRenderState.outlineColor, null
             );
         }
     }

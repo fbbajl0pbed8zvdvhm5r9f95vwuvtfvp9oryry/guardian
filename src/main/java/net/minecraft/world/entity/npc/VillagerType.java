@@ -3,16 +3,16 @@ package net.minecraft.world.entity.npc;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 
@@ -59,7 +59,7 @@ public final class VillagerType {
     });
 
     private static ResourceKey<VillagerType> createKey(String string) {
-        return ResourceKey.create(Registries.VILLAGER_TYPE, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.VILLAGER_TYPE, Identifier.withDefaultNamespace(string));
     }
 
     private static VillagerType register(Registry<VillagerType> registry, ResourceKey<VillagerType> resourceKey) {

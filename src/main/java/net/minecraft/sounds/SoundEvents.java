@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
 
@@ -1791,32 +1791,32 @@ public class SoundEvents {
     public static final Holder.Reference<SoundEvent> NAUTILUS_SADDLE_UNDERWATER_EQUIP = registerForHolder("item.nautilus_saddle_underwater_equip");
     public static final Holder.Reference<SoundEvent> NAUTILUS_SADDLE_EQUIP = registerForHolder("item.nautilus_saddle_equip");
 
-    private static Holder<SoundEvent> register(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, float f) {
-        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, resourceLocation, SoundEvent.createFixedRangeEvent(resourceLocation2, f));
+    private static Holder<SoundEvent> register(Identifier identifier, Identifier identifier2, float f) {
+        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, identifier, SoundEvent.createFixedRangeEvent(identifier2, f));
     }
 
     private static SoundEvent register(String string) {
-        return register(ResourceLocation.withDefaultNamespace(string));
+        return register(Identifier.withDefaultNamespace(string));
     }
 
-    private static SoundEvent register(ResourceLocation resourceLocation) {
-        return register(resourceLocation, resourceLocation);
+    private static SoundEvent register(Identifier identifier) {
+        return register(identifier, identifier);
     }
 
     private static Holder.Reference<SoundEvent> registerForHolder(String string) {
-        return registerForHolder(ResourceLocation.withDefaultNamespace(string));
+        return registerForHolder(Identifier.withDefaultNamespace(string));
     }
 
-    private static Holder.Reference<SoundEvent> registerForHolder(ResourceLocation resourceLocation) {
-        return registerForHolder(resourceLocation, resourceLocation);
+    private static Holder.Reference<SoundEvent> registerForHolder(Identifier identifier) {
+        return registerForHolder(identifier, identifier);
     }
 
-    private static SoundEvent register(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        return Registry.register(BuiltInRegistries.SOUND_EVENT, resourceLocation, SoundEvent.createVariableRangeEvent(resourceLocation2));
+    private static SoundEvent register(Identifier identifier, Identifier identifier2) {
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, identifier, SoundEvent.createVariableRangeEvent(identifier2));
     }
 
-    private static Holder.Reference<SoundEvent> registerForHolder(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, resourceLocation, SoundEvent.createVariableRangeEvent(resourceLocation2));
+    private static Holder.Reference<SoundEvent> registerForHolder(Identifier identifier, Identifier identifier2) {
+        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, identifier, SoundEvent.createVariableRangeEvent(identifier2));
     }
 
     private static ImmutableList<Holder.Reference<SoundEvent>> registerGoatHornSoundVariants() {

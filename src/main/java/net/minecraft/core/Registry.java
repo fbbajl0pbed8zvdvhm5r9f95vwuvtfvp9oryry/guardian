@@ -13,8 +13,8 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.ExtraCodecs;
@@ -34,12 +34,12 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
     }
 
     private Codec<Holder.Reference<T>> referenceHolderWithLifecycle() {
-        Codec<Holder.Reference<T>> codec = ResourceLocation.CODEC
+        Codec<Holder.Reference<T>> codec = Identifier.CODEC
             .comapFlatMap(
-                resourceLocation -> this.get(resourceLocation)
+                identifier -> this.get(identifier)
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + resourceLocation)),
-                reference -> reference.key().location()
+                    .orElseGet(() -> DataResult.error(() -> "Unknown registry key in " + this.key() + ": " + identifier)),
+                reference -> reference.key().identifier()
             );
         return ExtraCodecs.overrideLifecycle(
             codec, reference -> this.registrationInfo(reference.key()).map(RegistrationInfo::lifecycle).orElse(Lifecycle.experimental())
@@ -54,10 +54,10 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
 
     @Override
     default <U> Stream<U> keys(DynamicOps<U> dynamicOps) {
-        return this.keySet().stream().map(resourceLocation -> dynamicOps.createString(resourceLocation.toString()));
+        return this.keySet().stream().map(identifier -> dynamicOps.createString(identifier.toString()));
     }
 
-    @Nullable ResourceLocation getKey(T object);
+    @Nullable Identifier getKey(T object);
 
     Optional<ResourceKey<T>> getResourceKey(T object);
 
@@ -66,12 +66,12 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
 
     @Nullable T getValue(@Nullable ResourceKey<T> resourceKey);
 
-    @Nullable T getValue(@Nullable ResourceLocation resourceLocation);
+    @Nullable T getValue(@Nullable Identifier identifier);
 
     Optional<RegistrationInfo> registrationInfo(ResourceKey<T> resourceKey);
 
-    default Optional<T> getOptional(@Nullable ResourceLocation resourceLocation) {
-        return Optional.ofNullable(this.getValue(resourceLocation));
+    default Optional<T> getOptional(@Nullable Identifier identifier) {
+        return Optional.ofNullable(this.getValue(identifier));
     }
 
     default Optional<T> getOptional(@Nullable ResourceKey<T> resourceKey) {
@@ -89,7 +89,7 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
         }
     }
 
-    Set<ResourceLocation> keySet();
+    Set<Identifier> keySet();
 
     Set<Entry<ResourceKey<T>, T>> entrySet();
 
@@ -101,16 +101,16 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
         return StreamSupport.stream(this.spliterator(), false);
     }
 
-    boolean containsKey(ResourceLocation resourceLocation);
+    boolean containsKey(Identifier identifier);
 
     boolean containsKey(ResourceKey<T> resourceKey);
 
     static <T> T register(Registry<? super T> registry, String string, T object) {
-        return register(registry, ResourceLocation.parse(string), object);
+        return register(registry, Identifier.parse(string), object);
     }
 
-    static <V, T extends V> T register(Registry<V> registry, ResourceLocation resourceLocation, T object) {
-        return register(registry, ResourceKey.create(registry.key(), resourceLocation), object);
+    static <V, T extends V> T register(Registry<V> registry, Identifier identifier, T object) {
+        return register(registry, ResourceKey.create(registry.key(), identifier), object);
     }
 
     static <V, T extends V> T register(Registry<V> registry, ResourceKey<V> resourceKey, T object) {
@@ -122,8 +122,8 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
         return ((WritableRegistry)registry).register(resourceKey, (R)object, RegistrationInfo.BUILT_IN);
     }
 
-    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, ResourceLocation resourceLocation, T object) {
-        return registerForHolder(registry, ResourceKey.create(registry.key(), resourceLocation), object);
+    static <R, T extends R> Holder.Reference<T> registerForHolder(Registry<R> registry, Identifier identifier, T object) {
+        return registerForHolder(registry, ResourceKey.create(registry.key(), identifier), object);
     }
 
     Registry<T> freeze();
@@ -132,7 +132,7 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
 
     Optional<Holder.Reference<T>> get(int i);
 
-    Optional<Holder.Reference<T>> get(ResourceLocation resourceLocation);
+    Optional<Holder.Reference<T>> get(Identifier identifier);
 
     Holder<T> wrapAsHolder(T object);
 

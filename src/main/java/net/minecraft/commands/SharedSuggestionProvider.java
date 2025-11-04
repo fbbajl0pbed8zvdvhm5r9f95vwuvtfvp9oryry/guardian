@@ -20,8 +20,8 @@ import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -42,7 +42,7 @@ public interface SharedSuggestionProvider extends PermissionSetSupplier {
 
     Collection<String> getAllTeams();
 
-    Stream<ResourceLocation> getAvailableSounds();
+    Stream<Identifier> getAvailableSounds();
 
     CompletableFuture<Suggestions> customSuggestion(CommandContext<?> commandContext);
 
@@ -68,7 +68,7 @@ public interface SharedSuggestionProvider extends PermissionSetSupplier {
         }
 
         if (elementSuggestionType.shouldSuggestElements()) {
-            suggestResource(holderLookup.listElementIds().map(ResourceKey::location), suggestionsBuilder);
+            suggestResource(holderLookup.listElementIds().map(ResourceKey::identifier), suggestionsBuilder);
         }
     }
 
@@ -90,23 +90,23 @@ public interface SharedSuggestionProvider extends PermissionSetSupplier {
         CommandContext<?> commandContext
     );
 
-    static <T> void filterResources(Iterable<T> iterable, String string, Function<T, ResourceLocation> function, Consumer<T> consumer) {
+    static <T> void filterResources(Iterable<T> iterable, String string, Function<T, Identifier> function, Consumer<T> consumer) {
         boolean bl = string.indexOf(58) > -1;
 
         for (T object : iterable) {
-            ResourceLocation resourceLocation = function.apply(object);
+            Identifier identifier = function.apply(object);
             if (bl) {
-                String string2 = resourceLocation.toString();
+                String string2 = identifier.toString();
                 if (matchesSubStr(string, string2)) {
                     consumer.accept(object);
                 }
-            } else if (matchesSubStr(string, resourceLocation.getNamespace()) || matchesSubStr(string, resourceLocation.getPath())) {
+            } else if (matchesSubStr(string, identifier.getNamespace()) || matchesSubStr(string, identifier.getPath())) {
                 consumer.accept(object);
             }
         }
     }
 
-    static <T> void filterResources(Iterable<T> iterable, String string, String string2, Function<T, ResourceLocation> function, Consumer<T> consumer) {
+    static <T> void filterResources(Iterable<T> iterable, String string, String string2, Function<T, Identifier> function, Consumer<T> consumer) {
         if (string.isEmpty()) {
             iterable.forEach(consumer);
         } else {
@@ -118,38 +118,36 @@ public interface SharedSuggestionProvider extends PermissionSetSupplier {
         }
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> iterable, SuggestionsBuilder suggestionsBuilder, String string) {
+    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder, String string) {
         String string2 = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(
-            iterable, string2, string, resourceLocation -> resourceLocation, resourceLocation -> suggestionsBuilder.suggest(string + resourceLocation)
-        );
+        filterResources(iterable, string2, string, identifier -> identifier, identifier -> suggestionsBuilder.suggest(string + identifier));
         return suggestionsBuilder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> stream, SuggestionsBuilder suggestionsBuilder, String string) {
+    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> stream, SuggestionsBuilder suggestionsBuilder, String string) {
         return suggestResource(stream::iterator, suggestionsBuilder, string);
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> iterable, SuggestionsBuilder suggestionsBuilder) {
+    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> iterable, SuggestionsBuilder suggestionsBuilder) {
         String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(iterable, string, resourceLocation -> resourceLocation, resourceLocation -> suggestionsBuilder.suggest(resourceLocation.toString()));
+        filterResources(iterable, string, identifier -> identifier, identifier -> suggestionsBuilder.suggest(identifier.toString()));
         return suggestionsBuilder.buildFuture();
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(
-        Iterable<T> iterable, SuggestionsBuilder suggestionsBuilder, Function<T, ResourceLocation> function, Function<T, Message> function2
+        Iterable<T> iterable, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2
     ) {
         String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
         filterResources(iterable, string, function, object -> suggestionsBuilder.suggest(function.apply(object).toString(), function2.apply(object)));
         return suggestionsBuilder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> stream, SuggestionsBuilder suggestionsBuilder) {
+    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> stream, SuggestionsBuilder suggestionsBuilder) {
         return suggestResource(stream::iterator, suggestionsBuilder);
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(
-        Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, ResourceLocation> function, Function<T, Message> function2
+        Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, Identifier> function, Function<T, Message> function2
     ) {
         return suggestResource(stream::iterator, suggestionsBuilder, function, function2);
     }

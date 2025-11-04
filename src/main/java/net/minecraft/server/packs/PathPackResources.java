@@ -17,12 +17,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.FileUtil;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -62,17 +62,17 @@ public class PathPackResources extends AbstractPackResources {
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
-        Path path = this.root.resolve(packType.getDirectory()).resolve(resourceLocation.getNamespace());
-        return getResource(resourceLocation, path);
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, Identifier identifier) {
+        Path path = this.root.resolve(packType.getDirectory()).resolve(identifier.getNamespace());
+        return getResource(identifier, path);
     }
 
-    public static @Nullable IoSupplier<InputStream> getResource(ResourceLocation resourceLocation, Path path) {
-        return FileUtil.decomposePath(resourceLocation.getPath()).mapOrElse(list -> {
+    public static @Nullable IoSupplier<InputStream> getResource(Identifier identifier, Path path) {
+        return FileUtil.decomposePath(identifier.getPath()).mapOrElse(list -> {
             Path path2 = FileUtil.resolvePath(path, (List<String>)list);
             return returnFileIfExists(path2);
         }, error -> {
-            LOGGER.error("Invalid path {}: {}", resourceLocation, error.message());
+            LOGGER.error("Invalid path {}: {}", identifier, error.message());
             return null;
         });
     }
@@ -95,11 +95,11 @@ public class PathPackResources extends AbstractPackResources {
         try (Stream<Path> stream = Files.find(path2, Integer.MAX_VALUE, PathPackResources::isRegularFile)) {
             stream.forEach(path2x -> {
                 String string2 = PATH_JOINER.join(path.relativize(path2x));
-                ResourceLocation resourceLocation = ResourceLocation.tryBuild(string, string2);
-                if (resourceLocation == null) {
+                Identifier identifier = Identifier.tryBuild(string, string2);
+                if (identifier == null) {
                     Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", string, string2));
                 } else {
-                    resourceOutput.accept(resourceLocation, IoSupplier.create(path2x));
+                    resourceOutput.accept(identifier, IoSupplier.create(path2x));
                 }
             });
         } catch (NoSuchFileException | NotDirectoryException var10) {
@@ -122,7 +122,7 @@ public class PathPackResources extends AbstractPackResources {
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
             for (Path path2 : directoryStream) {
                 String string = path2.getFileName().toString();
-                if (ResourceLocation.isValidNamespace(string)) {
+                if (Identifier.isValidNamespace(string)) {
                     set.add(string);
                 } else {
                     LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string, this.root);

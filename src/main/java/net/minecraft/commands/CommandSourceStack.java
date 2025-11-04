@@ -30,8 +30,8 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.OutgoingChatMessage;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -515,7 +515,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     }
 
     @Override
-    public Stream<ResourceLocation> getAvailableSounds() {
+    public Stream<Identifier> getAvailableSounds() {
         return BuiltInRegistries.SOUND_EVENT.stream().map(SoundEvent::location);
     }
 
@@ -533,7 +533,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     ) {
         if (resourceKey == Registries.RECIPE) {
             return SharedSuggestionProvider.suggestResource(
-                this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().location()), suggestionsBuilder
+                this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().identifier()), suggestionsBuilder
             );
         } else if (resourceKey == Registries.ADVANCEMENT) {
             Collection<AdvancementHolder> collection = this.server.getAdvancements().getAllAdvancements();

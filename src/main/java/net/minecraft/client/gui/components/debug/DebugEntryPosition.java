@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryPosition implements DebugScreenEntry {
-    public static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("position");
+    public static final Identifier GROUP = Identifier.withDefaultNamespace("position");
 
     @Override
     public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
@@ -65,7 +65,7 @@ public class DebugEntryPosition implements DebugScreenEntry {
                     String.format(
                         Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string, Mth.wrapDegrees(entity.getYRot()), Mth.wrapDegrees(entity.getXRot())
                     ),
-                    minecraft.level.dimension().location() + " FC: " + longSet.size()
+                    minecraft.level.dimension().identifier() + " FC: " + longSet.size()
                 )
             );
         }

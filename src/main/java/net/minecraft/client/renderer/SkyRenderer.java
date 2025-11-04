@@ -28,11 +28,14 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.data.AtlasIds;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributeProbe;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.MoonPhase;
+import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -41,9 +44,9 @@ import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class SkyRenderer implements AutoCloseable {
-    private static final ResourceLocation SUN_SPRITE = ResourceLocation.withDefaultNamespace("sun");
-    private static final ResourceLocation END_FLASH_SPRITE = ResourceLocation.withDefaultNamespace("end_flash");
-    private static final ResourceLocation END_SKY_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/end_sky.png");
+    private static final Identifier SUN_SPRITE = Identifier.withDefaultNamespace("sun");
+    private static final Identifier END_FLASH_SPRITE = Identifier.withDefaultNamespace("end_flash");
+    private static final Identifier END_SKY_LOCATION = Identifier.withDefaultNamespace("textures/environment/end_sky.png");
     private static final float SKY_DISC_RADIUS = 512.0F;
     private static final int SKY_VERTICES = 10;
     private static final int STAR_COUNT = 1500;
@@ -95,8 +98,8 @@ public class SkyRenderer implements AutoCloseable {
         }
     }
 
-    private AbstractTexture getTexture(TextureManager textureManager, ResourceLocation resourceLocation) {
-        return textureManager.getTexture(resourceLocation);
+    private AbstractTexture getTexture(TextureManager textureManager, Identifier identifier) {
+        return textureManager.getTexture(identifier);
     }
 
     private GpuBuffer buildSunriseFan() {
@@ -154,11 +157,11 @@ public class SkyRenderer implements AutoCloseable {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, vertexFormat);
 
             for (MoonPhase moonPhase : moonPhases) {
-                TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite(ResourceLocation.withDefaultNamespace("moon/" + moonPhase.getSerializedName()));
-                bufferBuilder.addVertex(-1.0F, 0.0F, 1.0F).setUv(textureAtlasSprite.getU1(), textureAtlasSprite.getV1());
-                bufferBuilder.addVertex(1.0F, 0.0F, 1.0F).setUv(textureAtlasSprite.getU0(), textureAtlasSprite.getV1());
-                bufferBuilder.addVertex(1.0F, 0.0F, -1.0F).setUv(textureAtlasSprite.getU0(), textureAtlasSprite.getV0());
-                bufferBuilder.addVertex(-1.0F, 0.0F, -1.0F).setUv(textureAtlasSprite.getU1(), textureAtlasSprite.getV0());
+                TextureAtlasSprite textureAtlasSprite = textureAtlas.getSprite(Identifier.withDefaultNamespace("moon/" + moonPhase.getSerializedName()));
+                bufferBuilder.addVertex(-1.0F, 0.0F, -1.0F).setUv(textureAtlasSprite.getU1(), textureAtlasSprite.getV1());
+                bufferBuilder.addVertex(1.0F, 0.0F, -1.0F).setUv(textureAtlasSprite.getU0(), textureAtlasSprite.getV1());
+                bufferBuilder.addVertex(1.0F, 0.0F, 1.0F).setUv(textureAtlasSprite.getU0(), textureAtlasSprite.getV0());
+                bufferBuilder.addVertex(-1.0F, 0.0F, 1.0F).setUv(textureAtlasSprite.getU1(), textureAtlasSprite.getV0());
             }
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
@@ -242,9 +245,9 @@ public class SkyRenderer implements AutoCloseable {
         }
     }
 
-    public void renderSkyDisc(float f, float g, float h) {
+    public void renderSkyDisc(int i) {
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(f, g, h, 1.0F), new Vector3f(), new Matrix4f());
+            .writeTransform(RenderSystem.getModelViewMatrix(), ARGB.vector4fFromARGB32(i), new Vector3f(), new Matrix4f());
         GpuTextureView gpuTextureView = Minecraft.getInstance().getMainRenderTarget().getColorTextureView();
         GpuTextureView gpuTextureView2 = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
 
@@ -260,10 +263,9 @@ public class SkyRenderer implements AutoCloseable {
     }
 
     public void extractRenderState(ClientLevel clientLevel, float f, Camera camera, SkyRenderState skyRenderState) {
-        DimensionSpecialEffects dimensionSpecialEffects = clientLevel.effects();
-        skyRenderState.skyType = dimensionSpecialEffects.skyType();
-        if (skyRenderState.skyType != DimensionSpecialEffects.SkyType.NONE) {
-            if (skyRenderState.skyType == DimensionSpecialEffects.SkyType.END) {
+        skyRenderState.skybox = clientLevel.dimensionType().skybox();
+        if (skyRenderState.skybox != DimensionType.Skybox.NONE) {
+            if (skyRenderState.skybox == DimensionType.Skybox.END) {
                 EndFlashState endFlashState = clientLevel.endFlashState();
                 if (endFlashState != null) {
                     skyRenderState.endFlashIntensity = endFlashState.getIntensity(f);
@@ -271,15 +273,16 @@ public class SkyRenderer implements AutoCloseable {
                     skyRenderState.endFlashYAngle = endFlashState.getYAngle();
                 }
             } else {
-                skyRenderState.sunAngle = clientLevel.getSunAngle(f);
-                skyRenderState.timeOfDay = clientLevel.getTimeOfDay(f);
+                EnvironmentAttributeProbe environmentAttributeProbe = camera.attributeProbe();
+                skyRenderState.sunAngle = environmentAttributeProbe.getValue(EnvironmentAttributes.SUN_ANGLE, f) * (float) (Math.PI / 180.0);
+                skyRenderState.moonAngle = environmentAttributeProbe.getValue(EnvironmentAttributes.MOON_ANGLE, f) * (float) (Math.PI / 180.0);
+                skyRenderState.starAngle = environmentAttributeProbe.getValue(EnvironmentAttributes.STAR_ANGLE, f) * (float) (Math.PI / 180.0);
                 skyRenderState.rainBrightness = 1.0F - clientLevel.getRainLevel(f);
-                skyRenderState.starBrightness = clientLevel.getStarBrightness(f) * skyRenderState.rainBrightness;
-                skyRenderState.sunriseAndSunsetColor = dimensionSpecialEffects.getSunriseOrSunsetColor(skyRenderState.timeOfDay);
-                skyRenderState.moonPhase = clientLevel.getMoonPhase();
-                skyRenderState.skyColor = clientLevel.getSkyColor(camera, f);
+                skyRenderState.starBrightness = environmentAttributeProbe.getValue(EnvironmentAttributes.STAR_BRIGHTNESS, f);
+                skyRenderState.sunriseAndSunsetColor = camera.attributeProbe().getValue(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, f);
+                skyRenderState.moonPhase = environmentAttributeProbe.getValue(EnvironmentAttributes.MOON_PHASE, f);
+                skyRenderState.skyColor = environmentAttributeProbe.getValue(EnvironmentAttributes.SKY_COLOR, f);
                 skyRenderState.shouldRenderDarkDisc = this.shouldRenderDarkDisc(f, clientLevel);
-                skyRenderState.isSunriseOrSunset = dimensionSpecialEffects.isSunriseOrSunset(skyRenderState.timeOfDay);
             }
         }
     }
@@ -310,14 +313,22 @@ public class SkyRenderer implements AutoCloseable {
         matrix4fStack.popMatrix();
     }
 
-    public void renderSunMoonAndStars(PoseStack poseStack, float f, MoonPhase moonPhase, float g, float h) {
+    public void renderSunMoonAndStars(PoseStack poseStack, float f, float g, float h, MoonPhase moonPhase, float i, float j) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(f * 360.0F));
-        this.renderSun(g, poseStack);
-        this.renderMoon(moonPhase, g, poseStack);
-        if (h > 0.0F) {
-            this.renderStars(h, poseStack);
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.XP.rotation(f));
+        this.renderSun(i, poseStack);
+        poseStack.popPose();
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.XP.rotation(g));
+        this.renderMoon(moonPhase, i, poseStack);
+        poseStack.popPose();
+        if (j > 0.0F) {
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.XP.rotation(h));
+            this.renderStars(j, poseStack);
+            poseStack.popPose();
         }
 
         poseStack.popPose();
@@ -355,7 +366,7 @@ public class SkyRenderer implements AutoCloseable {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
         matrix4fStack.mul(poseStack.last().pose());
-        matrix4fStack.translate(0.0F, -100.0F, 0.0F);
+        matrix4fStack.translate(0.0F, 100.0F, 0.0F);
         matrix4fStack.scale(20.0F, 1.0F, 20.0F);
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
             .writeTransform(matrix4fStack, new Vector4f(1.0F, 1.0F, 1.0F, f), new Vector3f(), new Matrix4f());
@@ -406,19 +417,16 @@ public class SkyRenderer implements AutoCloseable {
     public void renderSunriseAndSunset(PoseStack poseStack, float f, int i) {
         float g = ARGB.alphaFloat(i);
         if (!(g <= 0.001F)) {
-            float h = ARGB.redFloat(i);
-            float j = ARGB.greenFloat(i);
-            float k = ARGB.blueFloat(i);
             poseStack.pushPose();
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-            float l = Mth.sin(f) < 0.0F ? 180.0F : 0.0F;
-            poseStack.mulPose(Axis.ZP.rotationDegrees(l + 90.0F));
+            float h = Mth.sin(f) < 0.0F ? 180.0F : 0.0F;
+            poseStack.mulPose(Axis.ZP.rotationDegrees(h + 90.0F));
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
             matrix4fStack.pushMatrix();
             matrix4fStack.mul(poseStack.last().pose());
             matrix4fStack.scale(1.0F, 1.0F, g);
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .writeTransform(matrix4fStack, new Vector4f(h, j, k, g), new Vector3f(), new Matrix4f());
+                .writeTransform(matrix4fStack, ARGB.vector4fFromARGB32(i), new Vector3f(), new Matrix4f());
             GpuTextureView gpuTextureView = Minecraft.getInstance().getMainRenderTarget().getColorTextureView();
             GpuTextureView gpuTextureView2 = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
 

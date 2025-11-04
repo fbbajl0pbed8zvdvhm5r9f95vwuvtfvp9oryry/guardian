@@ -1,8 +1,8 @@
 package net.minecraft.util;
 
-import net.minecraft.Util;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 public class ARGB {
     private static final int LINEAR_CHANNEL_DEPTH = 1024;
@@ -193,10 +193,11 @@ public class ARGB {
     }
 
     public static Vector3f vector3fFromRGB24(int i) {
-        float f = red(i) / 255.0F;
-        float g = green(i) / 255.0F;
-        float h = blue(i) / 255.0F;
-        return new Vector3f(f, g, h);
+        return new Vector3f(redFloat(i), greenFloat(i), blueFloat(i));
+    }
+
+    public static Vector4f vector4fFromARGB32(int i) {
+        return new Vector4f(redFloat(i), greenFloat(i), blueFloat(i), alphaFloat(i));
     }
 
     public static int average(int i, int j) {

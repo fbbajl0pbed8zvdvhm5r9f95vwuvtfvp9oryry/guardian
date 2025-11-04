@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.CowRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.CowVariant;
 
@@ -38,7 +38,7 @@ public class CowRenderer extends MobRenderer<Cow, CowRenderState, CowModel> {
         );
     }
 
-    public ResourceLocation getTextureLocation(CowRenderState cowRenderState) {
+    public Identifier getTextureLocation(CowRenderState cowRenderState) {
         return cowRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : cowRenderState.variant.modelAndTexture().asset().texturePath();
     }
 

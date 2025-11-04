@@ -8,8 +8,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.FileUtil;
 import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StringUtil;
 import org.jspecify.annotations.Nullable;
 

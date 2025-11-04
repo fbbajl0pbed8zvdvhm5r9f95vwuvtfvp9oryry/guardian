@@ -6,11 +6,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record ModelAndTexture<T>(T model, ClientAsset.ResourceTexture asset) {
-    public ModelAndTexture(T object, ResourceLocation resourceLocation) {
-        this(object, new ClientAsset.ResourceTexture(resourceLocation));
+    public ModelAndTexture(T object, Identifier identifier) {
+        this(object, new ClientAsset.ResourceTexture(identifier));
     }
 
     public static <T> MapCodec<ModelAndTexture<T>> codec(Codec<T> codec, T object) {

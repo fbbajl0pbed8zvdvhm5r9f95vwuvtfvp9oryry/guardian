@@ -52,8 +52,8 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.StreamDecoder;
 import net.minecraft.network.codec.StreamEncoder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 import net.minecraft.util.LenientJsonParser;
@@ -603,27 +603,27 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
-    public ResourceLocation readResourceLocation() {
-        return ResourceLocation.parse(this.readUtf(32767));
+    public Identifier readIdentifier() {
+        return Identifier.parse(this.readUtf(32767));
     }
 
-    public FriendlyByteBuf writeResourceLocation(ResourceLocation resourceLocation) {
-        this.writeUtf(resourceLocation.toString());
+    public FriendlyByteBuf writeIdentifier(Identifier identifier) {
+        this.writeUtf(identifier.toString());
         return this;
     }
 
     public <T> ResourceKey<T> readResourceKey(ResourceKey<? extends Registry<T>> resourceKey) {
-        ResourceLocation resourceLocation = this.readResourceLocation();
-        return ResourceKey.create(resourceKey, resourceLocation);
+        Identifier identifier = this.readIdentifier();
+        return ResourceKey.create(resourceKey, identifier);
     }
 
     public void writeResourceKey(ResourceKey<?> resourceKey) {
-        this.writeResourceLocation(resourceKey.location());
+        this.writeIdentifier(resourceKey.identifier());
     }
 
     public <T> ResourceKey<? extends Registry<T>> readRegistryKey() {
-        ResourceLocation resourceLocation = this.readResourceLocation();
-        return ResourceKey.createRegistryKey(resourceLocation);
+        Identifier identifier = this.readIdentifier();
+        return ResourceKey.createRegistryKey(identifier);
     }
 
     public Instant readInstant() {

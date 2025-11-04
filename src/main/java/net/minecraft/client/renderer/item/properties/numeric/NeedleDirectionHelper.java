@@ -25,7 +25,7 @@ public abstract class NeedleDirectionHelper {
             return 0.0F;
         }
 
-        if (clientLevel == null && itemOwner != null && itemOwner.level() instanceof ClientLevel clientLevel2) {
+        if (clientLevel == null && itemOwner.level() instanceof ClientLevel clientLevel2) {
             clientLevel = clientLevel2;
         }
 

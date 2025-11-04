@@ -266,7 +266,7 @@ public class Guardian extends Monster {
                 );
                 this.setYRot(this.random.nextFloat() * 360.0F);
                 this.setOnGround(false);
-                this.hasImpulse = true;
+                this.needsSync = true;
             }
 
             if (this.hasActiveAttackTarget()) {
@@ -378,7 +378,7 @@ public class Guardian extends Monster {
                 this.guardian.getLookControl().setLookAt(livingEntity, 90.0F, 90.0F);
             }
 
-            this.guardian.hasImpulse = true;
+            this.guardian.needsSync = true;
         }
 
         @Override

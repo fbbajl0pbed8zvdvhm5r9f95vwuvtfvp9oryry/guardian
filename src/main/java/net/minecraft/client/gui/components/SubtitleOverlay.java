@@ -8,7 +8,6 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -18,6 +17,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -91,7 +91,7 @@ public class SubtitleOverlay implements SoundEventListener {
                         int n = m / 2;
                         float g = 1.0F;
                         int o = this.minecraft.font.width(component);
-                        int p = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float)(Util.getMillis() - soundPlayedAt.time) / (float)(3000.0 * d)));
+                        int p = Mth.floor(Mth.clampedLerp((float)(Util.getMillis() - soundPlayedAt.time) / (float)(3000.0 * d), 255.0F, 75.0F));
                         guiGraphics.pose().pushMatrix();
                         guiGraphics.pose().translate(guiGraphics.guiWidth() - l * 1.0F - 2.0F, guiGraphics.guiHeight() - 35 - i * (m + 1) * 1.0F);
                         guiGraphics.pose().scale(1.0F, 1.0F);

@@ -8,23 +8,23 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public abstract class Model<S> {
     protected final ModelPart root;
-    protected final Function<ResourceLocation, RenderType> renderType;
+    protected final Function<Identifier, RenderType> renderType;
     private final List<ModelPart> allParts;
 
-    public Model(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
+    public Model(ModelPart modelPart, Function<Identifier, RenderType> function) {
         this.root = modelPart;
         this.renderType = function;
         this.allParts = modelPart.getAllParts();
     }
 
-    public final RenderType renderType(ResourceLocation resourceLocation) {
-        return this.renderType.apply(resourceLocation);
+    public final RenderType renderType(Identifier identifier) {
+        return this.renderType.apply(identifier);
     }
 
     public final void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k) {
@@ -55,7 +55,7 @@ public abstract class Model<S> {
 
     @Environment(EnvType.CLIENT)
     public static class Simple extends Model<Unit> {
-        public Simple(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
+        public Simple(ModelPart modelPart, Function<Identifier, RenderType> function) {
             super(modelPart, function);
         }
 

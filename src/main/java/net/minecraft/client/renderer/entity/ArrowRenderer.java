@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 
 @Environment(EnvType.CLIENT)
@@ -41,7 +41,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
         super.submit(arrowRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
-    protected abstract ResourceLocation getTextureLocation(S arrowRenderState);
+    protected abstract Identifier getTextureLocation(S arrowRenderState);
 
     public void extractRenderState(T abstractArrow, S arrowRenderState, float f) {
         super.extractRenderState(abstractArrow, arrowRenderState, f);

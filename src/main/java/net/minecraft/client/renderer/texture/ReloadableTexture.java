@@ -9,18 +9,18 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public abstract class ReloadableTexture extends AbstractTexture {
-    private final ResourceLocation resourceId;
+    private final Identifier resourceId;
 
-    public ReloadableTexture(ResourceLocation resourceLocation) {
-        this.resourceId = resourceLocation;
+    public ReloadableTexture(Identifier identifier) {
+        this.resourceId = identifier;
     }
 
-    public ResourceLocation resourceId() {
+    public Identifier resourceId() {
         return this.resourceId;
     }
 
@@ -29,7 +29,7 @@ public abstract class ReloadableTexture extends AbstractTexture {
         boolean bl2 = textureContents.blur();
         AddressMode addressMode = bl ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT;
         FilterMode filterMode = bl2 ? FilterMode.LINEAR : FilterMode.NEAREST;
-        this.sampler = RenderSystem.getSamplerCache().getSampler(addressMode, addressMode, filterMode, filterMode);
+        this.sampler = RenderSystem.getSamplerCache().getSampler(addressMode, addressMode, filterMode, filterMode, false);
 
         try (NativeImage nativeImage = textureContents.image()) {
             this.doLoad(nativeImage);

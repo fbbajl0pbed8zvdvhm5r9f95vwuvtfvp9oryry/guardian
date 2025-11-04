@@ -16,14 +16,14 @@ import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorStandRenderState, ArmorStandArmorModel> {
-    public static final ResourceLocation DEFAULT_SKIN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/armorstand/wood.png");
+    public static final Identifier DEFAULT_SKIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/armorstand/wood.png");
     private final ArmorStandArmorModel bigModel = this.getModel();
     private final ArmorStandArmorModel smallModel;
 
@@ -43,7 +43,7 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
         this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
     }
 
-    public ResourceLocation getTextureLocation(ArmorStandRenderState armorStandRenderState) {
+    public Identifier getTextureLocation(ArmorStandRenderState armorStandRenderState) {
         return DEFAULT_SKIN_LOCATION;
     }
 
@@ -90,11 +90,11 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
         if (!armorStandRenderState.isMarker) {
             return super.getRenderType(armorStandRenderState, bl, bl2, bl3);
         } else {
-            ResourceLocation resourceLocation = this.getTextureLocation(armorStandRenderState);
+            Identifier identifier = this.getTextureLocation(armorStandRenderState);
             if (bl2) {
-                return RenderTypes.entityTranslucent(resourceLocation, false);
+                return RenderTypes.entityTranslucent(identifier, false);
             } else {
-                return bl ? RenderTypes.entityCutoutNoCull(resourceLocation, false) : null;
+                return bl ? RenderTypes.entityCutoutNoCull(identifier, false) : null;
             }
         }
     }

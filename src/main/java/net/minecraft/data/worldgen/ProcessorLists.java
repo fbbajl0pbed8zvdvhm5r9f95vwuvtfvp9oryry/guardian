@@ -5,8 +5,8 @@ import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.block.Block;
@@ -75,7 +75,7 @@ public class ProcessorLists {
     public static final ResourceKey<StructureProcessorList> TRIAL_CHAMBERS_COPPER_BULB_DEGRADATION = createKey("trial_chambers_copper_bulb_degradation");
 
     private static ResourceKey<StructureProcessorList> createKey(String string) {
-        return ResourceKey.create(Registries.PROCESSOR_LIST, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.PROCESSOR_LIST, Identifier.withDefaultNamespace(string));
     }
 
     private static void register(

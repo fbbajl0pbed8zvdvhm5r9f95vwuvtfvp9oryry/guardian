@@ -27,7 +27,8 @@ public class SetHiddenState {
                     } else {
                         memoryAccessor2.erase();
                         memoryAccessor.erase();
-                        livingEntity.getBrain().updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
+                        livingEntity.getBrain()
+                            .updateActivityFromSchedule(serverLevel.environmentAttributes(), serverLevel.getGameTime(), livingEntity.position());
                         mutableInt.setValue(0);
                         return true;
                     }

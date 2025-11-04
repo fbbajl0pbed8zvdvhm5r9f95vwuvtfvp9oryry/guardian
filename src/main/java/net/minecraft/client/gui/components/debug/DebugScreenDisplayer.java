@@ -3,7 +3,7 @@ package net.minecraft.client.gui.components.debug;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public interface DebugScreenDisplayer {
@@ -11,8 +11,8 @@ public interface DebugScreenDisplayer {
 
     void addLine(String string);
 
-    void addToGroup(ResourceLocation resourceLocation, Collection<String> collection);
+    void addToGroup(Identifier identifier, Collection<String> collection);
 
-    void addToGroup(ResourceLocation resourceLocation, String string);
+    void addToGroup(Identifier identifier, String string);
 }
 

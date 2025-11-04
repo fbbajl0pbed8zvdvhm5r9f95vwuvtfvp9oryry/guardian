@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -66,13 +67,9 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         }
     }
 
-    public static boolean isNaturalNight(Level level) {
-        return level.isMoonVisible();
-    }
-
     @Override
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (isNaturalNight(level)) {
+        if (level.environmentAttributes().getValue(EnvironmentAttributes.CREAKING_ACTIVE, blockPos)) {
             if (blockState.getValue(STATE) != CreakingHeartState.UPROOTED) {
                 if (randomSource.nextInt(16) == 0 && isSurroundedByLogs(level, blockPos)) {
                     level.playLocalSound(
@@ -109,7 +106,12 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     private static BlockState updateState(BlockState blockState, Level level, BlockPos blockPos) {
         boolean bl = hasRequiredLogs(blockState, level, blockPos);
         boolean bl2 = blockState.getValue(STATE) == CreakingHeartState.UPROOTED;
-        return bl && bl2 ? blockState.setValue(STATE, isNaturalNight(level) ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT) : blockState;
+        return bl && bl2
+            ? blockState.setValue(
+                STATE,
+                level.environmentAttributes().getValue(EnvironmentAttributes.CREAKING_ACTIVE, blockPos) ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT
+            )
+            : blockState;
     }
 
     public static boolean hasRequiredLogs(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {

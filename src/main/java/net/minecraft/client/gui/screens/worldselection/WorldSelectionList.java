@@ -30,7 +30,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -59,8 +58,9 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageException;
@@ -74,14 +74,14 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.Entry> {
     public static final DateTimeFormatter DATE_FORMAT = Util.localizedDateFormatter(FormatStyle.SHORT);
-    static final ResourceLocation ERROR_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("world_list/error_highlighted");
-    static final ResourceLocation ERROR_SPRITE = ResourceLocation.withDefaultNamespace("world_list/error");
-    static final ResourceLocation MARKED_JOIN_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("world_list/marked_join_highlighted");
-    static final ResourceLocation MARKED_JOIN_SPRITE = ResourceLocation.withDefaultNamespace("world_list/marked_join");
-    static final ResourceLocation WARNING_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("world_list/warning_highlighted");
-    static final ResourceLocation WARNING_SPRITE = ResourceLocation.withDefaultNamespace("world_list/warning");
-    static final ResourceLocation JOIN_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("world_list/join_highlighted");
-    static final ResourceLocation JOIN_SPRITE = ResourceLocation.withDefaultNamespace("world_list/join");
+    static final Identifier ERROR_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("world_list/error_highlighted");
+    static final Identifier ERROR_SPRITE = Identifier.withDefaultNamespace("world_list/error");
+    static final Identifier MARKED_JOIN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("world_list/marked_join_highlighted");
+    static final Identifier MARKED_JOIN_SPRITE = Identifier.withDefaultNamespace("world_list/marked_join");
+    static final Identifier WARNING_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("world_list/warning_highlighted");
+    static final Identifier WARNING_SPRITE = Identifier.withDefaultNamespace("world_list/warning");
+    static final Identifier JOIN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("world_list/join_highlighted");
+    static final Identifier JOIN_SPRITE = Identifier.withDefaultNamespace("world_list/join");
     static final Logger LOGGER = LogUtils.getLogger();
     static final Component FROM_NEWER_TOOLTIP_1 = Component.translatable("selectWorld.tooltip.fromNewerVersion1").withStyle(ChatFormatting.RED);
     static final Component FROM_NEWER_TOOLTIP_2 = Component.translatable("selectWorld.tooltip.fromNewerVersion2").withStyle(ChatFormatting.RED);
@@ -517,35 +517,35 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 int l = i - this.getContentX();
                 int m = j - this.getContentY();
                 boolean bl2 = this.mouseOverIcon(l, m, 32);
-                ResourceLocation resourceLocation = bl2 ? WorldSelectionList.JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.JOIN_SPRITE;
-                ResourceLocation resourceLocation2 = bl2 ? WorldSelectionList.WARNING_HIGHLIGHTED_SPRITE : WorldSelectionList.WARNING_SPRITE;
-                ResourceLocation resourceLocation3 = bl2 ? WorldSelectionList.ERROR_HIGHLIGHTED_SPRITE : WorldSelectionList.ERROR_SPRITE;
-                ResourceLocation resourceLocation4 = bl2 ? WorldSelectionList.MARKED_JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.MARKED_JOIN_SPRITE;
+                Identifier identifier = bl2 ? WorldSelectionList.JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.JOIN_SPRITE;
+                Identifier identifier2 = bl2 ? WorldSelectionList.WARNING_HIGHLIGHTED_SPRITE : WorldSelectionList.WARNING_SPRITE;
+                Identifier identifier3 = bl2 ? WorldSelectionList.ERROR_HIGHLIGHTED_SPRITE : WorldSelectionList.ERROR_SPRITE;
+                Identifier identifier4 = bl2 ? WorldSelectionList.MARKED_JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.MARKED_JOIN_SPRITE;
                 if (this.summary instanceof LevelSummary.SymlinkLevelSummary || this.summary instanceof LevelSummary.CorruptedLevelSummary) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, this.getContentX(), this.getContentY(), 32, 32);
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation4, this.getContentX(), this.getContentY(), 32, 32);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier4, this.getContentX(), this.getContentY(), 32, 32);
                     return;
                 }
 
                 if (this.summary.isLocked()) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, this.getContentX(), this.getContentY(), 32, 32);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
                     if (bl2) {
                         guiGraphics.setTooltipForNextFrame(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175), i, j);
                     }
                 } else if (this.summary.requiresManualConversion()) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, this.getContentX(), this.getContentY(), 32, 32);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
                     if (bl2) {
                         guiGraphics.setTooltipForNextFrame(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175), i, j);
                     }
                 } else if (!this.summary.isCompatible()) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, this.getContentX(), this.getContentY(), 32, 32);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
                     if (bl2) {
                         guiGraphics.setTooltipForNextFrame(this.minecraft.font.split(WorldSelectionList.INCOMPATIBLE_VERSION_TOOLTIP, 175), i, j);
                     }
                 } else if (this.summary.shouldBackup()) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation4, this.getContentX(), this.getContentY(), 32, 32);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier4, this.getContentX(), this.getContentY(), 32, 32);
                     if (this.summary.isDowngrade()) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, this.getContentX(), this.getContentY(), 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier3, this.getContentX(), this.getContentY(), 32, 32);
                         if (bl2) {
                             guiGraphics.setTooltipForNextFrame(
                                 ImmutableList.of(
@@ -556,7 +556,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                             );
                         }
                     } else if (!SharedConstants.getCurrentVersion().stable()) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, this.getContentX(), this.getContentY(), 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier2, this.getContentX(), this.getContentY(), 32, 32);
                         if (bl2) {
                             guiGraphics.setTooltipForNextFrame(
                                 ImmutableList.of(
@@ -572,7 +572,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                         WorldSelectionList.this.handleCursor(guiGraphics);
                     }
                 } else {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getContentX(), this.getContentY(), 32, 32);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, this.getContentX(), this.getContentY(), 32, 32);
                     if (bl2) {
                         WorldSelectionList.this.handleCursor(guiGraphics);
                     }

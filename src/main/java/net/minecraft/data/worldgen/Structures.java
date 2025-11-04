@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
@@ -344,7 +344,7 @@ public class Structures {
                     .terrainAdapation(TerrainAdjustment.BEARD_BOX)
                     .build(),
                 holderGetter2.getOrThrow(AncientCityStructurePieces.START),
-                Optional.of(ResourceLocation.withDefaultNamespace("city_anchor")),
+                Optional.of(Identifier.withDefaultNamespace("city_anchor")),
                 7,
                 ConstantHeight.of(VerticalAnchor.absolute(-27)),
                 false,

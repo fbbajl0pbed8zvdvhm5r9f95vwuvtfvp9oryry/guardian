@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class NbtProviders {
     private static final Codec<NbtProvider> TYPED_CODEC = BuiltInRegistries.LOOT_NBT_PROVIDER_TYPE
@@ -22,7 +22,7 @@ public class NbtProviders {
     public static final LootNbtProviderType CONTEXT = register("context", ContextNbtProvider.MAP_CODEC);
 
     private static LootNbtProviderType register(String string, MapCodec<? extends NbtProvider> mapCodec) {
-        return Registry.register(BuiltInRegistries.LOOT_NBT_PROVIDER_TYPE, ResourceLocation.withDefaultNamespace(string), new LootNbtProviderType(mapCodec));
+        return Registry.register(BuiltInRegistries.LOOT_NBT_PROVIDER_TYPE, Identifier.withDefaultNamespace(string), new LootNbtProviderType(mapCodec));
     }
 }
 

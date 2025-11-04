@@ -169,7 +169,7 @@ public class ShulkerBullet extends Projectile {
             this.targetDeltaZ = k / l * 0.15;
         }
 
-        this.hasImpulse = true;
+        this.needsSync = true;
         this.flightSteps = 10 + this.random.nextInt(5) * 10;
     }
 

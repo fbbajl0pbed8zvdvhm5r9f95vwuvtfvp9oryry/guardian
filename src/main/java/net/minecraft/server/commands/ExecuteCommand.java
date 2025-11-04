@@ -29,7 +29,7 @@ import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
@@ -40,11 +40,11 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.HeightmapTypeArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.ObjectiveArgument;
 import net.minecraft.commands.arguments.RangeArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
@@ -80,7 +80,7 @@ import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
@@ -340,7 +340,7 @@ public class ExecuteCommand {
         literalArgumentBuilder.then(
             Commands.literal("bossbar")
                 .then(
-                    Commands.argument("id", ResourceLocationArgument.id())
+                    Commands.argument("id", IdentifierArgument.id())
                         .suggests(BossBarCommands.SUGGEST_BOSS_BAR)
                         .then(
                             Commands.literal("value")
@@ -793,7 +793,7 @@ public class ExecuteCommand {
             .then(
                 Commands.literal("stopwatch")
                     .then(
-                        Commands.argument("id", ResourceLocationArgument.id())
+                        Commands.argument("id", IdentifierArgument.id())
                             .suggests(StopwatchCommand.SUGGEST_STOPWATCHES)
                             .then(
                                 addConditional(
@@ -918,11 +918,11 @@ public class ExecuteCommand {
     }
 
     private static boolean checkStopwatch(CommandContext<CommandSourceStack> commandContext, MinMaxBounds.Doubles doubles) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocationArgument.getId(commandContext, "id");
+        Identifier identifier = IdentifierArgument.getId(commandContext, "id");
         Stopwatches stopwatches = commandContext.getSource().getServer().getStopwatches();
-        Stopwatch stopwatch = stopwatches.get(resourceLocation);
+        Stopwatch stopwatch = stopwatches.get(identifier);
         if (stopwatch == null) {
-            throw StopwatchCommand.ERROR_DOES_NOT_EXIST.create(resourceLocation);
+            throw StopwatchCommand.ERROR_DOES_NOT_EXIST.create(identifier);
         }
 
         long l = Stopwatches.currentTime();

@@ -13,7 +13,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.ChickenVariant;
@@ -49,7 +49,7 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
         }
     }
 
-    public ResourceLocation getTextureLocation(ChickenRenderState chickenRenderState) {
+    public Identifier getTextureLocation(ChickenRenderState chickenRenderState) {
         return chickenRenderState.variant == null
             ? MissingTextureAtlasSprite.getLocation()
             : chickenRenderState.variant.modelAndTexture().asset().texturePath();

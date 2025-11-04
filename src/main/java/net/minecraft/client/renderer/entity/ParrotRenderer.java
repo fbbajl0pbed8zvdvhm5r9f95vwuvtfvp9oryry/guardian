@@ -5,23 +5,23 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ParrotModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.ParrotRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Parrot;
 
 @Environment(EnvType.CLIENT)
 public class ParrotRenderer extends MobRenderer<Parrot, ParrotRenderState, ParrotModel> {
-    private static final ResourceLocation RED_BLUE = ResourceLocation.withDefaultNamespace("textures/entity/parrot/parrot_red_blue.png");
-    private static final ResourceLocation BLUE = ResourceLocation.withDefaultNamespace("textures/entity/parrot/parrot_blue.png");
-    private static final ResourceLocation GREEN = ResourceLocation.withDefaultNamespace("textures/entity/parrot/parrot_green.png");
-    private static final ResourceLocation YELLOW_BLUE = ResourceLocation.withDefaultNamespace("textures/entity/parrot/parrot_yellow_blue.png");
-    private static final ResourceLocation GREY = ResourceLocation.withDefaultNamespace("textures/entity/parrot/parrot_grey.png");
+    private static final Identifier RED_BLUE = Identifier.withDefaultNamespace("textures/entity/parrot/parrot_red_blue.png");
+    private static final Identifier BLUE = Identifier.withDefaultNamespace("textures/entity/parrot/parrot_blue.png");
+    private static final Identifier GREEN = Identifier.withDefaultNamespace("textures/entity/parrot/parrot_green.png");
+    private static final Identifier YELLOW_BLUE = Identifier.withDefaultNamespace("textures/entity/parrot/parrot_yellow_blue.png");
+    private static final Identifier GREY = Identifier.withDefaultNamespace("textures/entity/parrot/parrot_grey.png");
 
     public ParrotRenderer(EntityRendererProvider.Context context) {
         super(context, new ParrotModel(context.bakeLayer(ModelLayers.PARROT)), 0.3F);
     }
 
-    public ResourceLocation getTextureLocation(ParrotRenderState parrotRenderState) {
+    public Identifier getTextureLocation(ParrotRenderState parrotRenderState) {
         return getVariantTexture(parrotRenderState.variant);
     }
 
@@ -38,7 +38,7 @@ public class ParrotRenderer extends MobRenderer<Parrot, ParrotRenderState, Parro
         parrotRenderState.pose = ParrotModel.getPose(parrot);
     }
 
-    public static ResourceLocation getVariantTexture(Parrot.Variant variant) {
+    public static Identifier getVariantTexture(Parrot.Variant variant) {
         return switch (variant) {
             case RED_BLUE -> RED_BLUE;
             case BLUE -> BLUE;

@@ -6,6 +6,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.PanoramicScreenshotParameters;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
@@ -15,8 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.material.FogType;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -28,53 +28,42 @@ public class AtmosphericFogEnvironment extends FogEnvironment {
 
     @Override
     public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
-        float g = Mth.clamp(Mth.cos(clientLevel.getTimeOfDay(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
-        Vec3 vec3 = clientLevel.effects()
-            .getBrightnessDependentFogColor(new Vec3(ARGB.vector3fFromRGB24(camera.attributeProbe().getValue(EnvironmentAttributes.FOG_COLOR, f))), g);
-        float h = (float)vec3.x();
-        float j = (float)vec3.y();
-        float k = (float)vec3.z();
+        int j = camera.attributeProbe().getValue(EnvironmentAttributes.FOG_COLOR, f);
         if (i >= 4) {
-            float l = Mth.sin(clientLevel.getSunAngle(f)) > 0.0F ? -1.0F : 1.0F;
-            Vector3f vector3f = new Vector3f(l, 0.0F, 0.0F);
-            float m = camera.forwardVector().dot(vector3f);
-            if (m > 0.0F && clientLevel.effects().isSunriseOrSunset(clientLevel.getTimeOfDay(f))) {
-                int n = clientLevel.effects().getSunriseOrSunsetColor(clientLevel.getTimeOfDay(f));
-                m *= ARGB.alphaFloat(n);
-                h = Mth.lerp(m, h, ARGB.redFloat(n));
-                j = Mth.lerp(m, j, ARGB.greenFloat(n));
-                k = Mth.lerp(m, k, ARGB.blueFloat(n));
+            float g = camera.attributeProbe().getValue(EnvironmentAttributes.SUN_ANGLE, f) * (float) (Math.PI / 180.0);
+            float h = Mth.sin(g) > 0.0F ? -1.0F : 1.0F;
+            PanoramicScreenshotParameters panoramicScreenshotParameters = Minecraft.getInstance().gameRenderer.getPanoramicScreenshotParameters();
+            Vector3fc vector3fc = panoramicScreenshotParameters != null ? panoramicScreenshotParameters.forwardVector() : camera.forwardVector();
+            float k = vector3fc.dot(h, 0.0F, 0.0F);
+            if (k > 0.0F) {
+                int l = camera.attributeProbe().getValue(EnvironmentAttributes.SUNRISE_SUNSET_COLOR, f);
+                float m = ARGB.alphaFloat(l);
+                if (m > 0.0F) {
+                    j = ARGB.srgbLerp(k * m, j, ARGB.opaque(l));
+                }
             }
         }
 
-        int o = clientLevel.getSkyColor(camera, f);
-        float p = ARGB.redFloat(o);
-        float q = ARGB.greenFloat(o);
-        float r = ARGB.blueFloat(o);
-        float s = Math.min(camera.attributeProbe().getValue(EnvironmentAttributes.SKY_FOG_END_DISTANCE, f) / 16.0F, i);
-        float t = Mth.clampedLerp(0.25F, 1.0F, s / 32.0F);
-        t = 1.0F - (float)Math.pow(t, 0.25);
-        h += (p - h) * t;
-        j += (q - j) * t;
-        k += (r - k) * t;
-        float u = clientLevel.getRainLevel(f);
-        if (u > 0.0F) {
-            float v = 1.0F - u * 0.5F;
-            float w = 1.0F - u * 0.4F;
-            h *= v;
-            j *= v;
-            k *= w;
+        int n = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, f);
+        n = applyWeatherDarken(n, clientLevel.getRainLevel(f), clientLevel.getThunderLevel(f));
+        float o = Math.min(camera.attributeProbe().getValue(EnvironmentAttributes.SKY_FOG_END_DISTANCE, f) / 16.0F, i);
+        float p = Mth.clampedLerp(o / 32.0F, 0.25F, 1.0F);
+        p = 1.0F - (float)Math.pow(p, 0.25);
+        return ARGB.srgbLerp(p, j, n);
+    }
+
+    private static int applyWeatherDarken(int i, float f, float g) {
+        if (f > 0.0F) {
+            float h = 1.0F - f * 0.5F;
+            float j = 1.0F - f * 0.4F;
+            i = ARGB.scaleRGB(i, h, h, j);
         }
 
-        float x = clientLevel.getThunderLevel(f);
-        if (x > 0.0F) {
-            float y = 1.0F - x * 0.5F;
-            h *= y;
-            j *= y;
-            k *= y;
+        if (g > 0.0F) {
+            i = ARGB.scaleRGB(i, 1.0F - g * 0.5F);
         }
 
-        return ARGB.colorFromFloat(1.0F, h, j, k);
+        return i;
     }
 
     @Override

@@ -9,12 +9,12 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.IronGolemCrackinessLayer;
 import net.minecraft.client.renderer.entity.layers.IronGolemFlowerLayer;
 import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.IronGolem;
 
 @Environment(EnvType.CLIENT)
 public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemRenderState, IronGolemModel> {
-    private static final ResourceLocation GOLEM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png");
+    private static final Identifier GOLEM_LOCATION = Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png");
 
     public IronGolemRenderer(EntityRendererProvider.Context context) {
         super(context, new IronGolemModel(context.bakeLayer(ModelLayers.IRON_GOLEM)), 0.7F);
@@ -22,7 +22,7 @@ public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemRenderSta
         this.addLayer(new IronGolemFlowerLayer(this, context.getBlockRenderDispatcher()));
     }
 
-    public ResourceLocation getTextureLocation(IronGolemRenderState ironGolemRenderState) {
+    public Identifier getTextureLocation(IronGolemRenderState ironGolemRenderState) {
         return GOLEM_LOCATION;
     }
 

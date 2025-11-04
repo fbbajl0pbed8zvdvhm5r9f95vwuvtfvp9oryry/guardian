@@ -15,8 +15,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
@@ -168,9 +168,9 @@ public class RegionFile implements AutoCloseable {
         RegionFileVersion regionFileVersion = RegionFileVersion.fromId(b);
         if (regionFileVersion == RegionFileVersion.VERSION_CUSTOM) {
             String string = new DataInputStream(inputStream).readUTF();
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            if (resourceLocation != null) {
-                LOGGER.error("Unrecognized custom compression {}", resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            if (identifier != null) {
+                LOGGER.error("Unrecognized custom compression {}", identifier);
                 return null;
             } else {
                 LOGGER.error("Invalid custom compression id {}", string);

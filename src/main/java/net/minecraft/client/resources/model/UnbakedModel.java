@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.TextureSlots;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -31,7 +31,7 @@ public interface UnbakedModel {
         return null;
     }
 
-    default @Nullable ResourceLocation parent() {
+    default @Nullable Identifier parent() {
         return null;
     }
 

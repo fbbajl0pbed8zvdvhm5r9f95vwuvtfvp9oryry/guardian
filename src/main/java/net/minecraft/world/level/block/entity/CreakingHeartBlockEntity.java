@@ -3,7 +3,6 @@ package net.minecraft.world.level.block.entity;
 import com.mojang.datafixers.util.Either;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -17,6 +16,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SpawnUtil;
+import net.minecraft.util.Util;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -125,7 +126,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     Optional<Creaking> optional = creakingHeartBlockEntity.getCreakingProtector();
                     if (optional.isPresent()) {
                         Creaking creaking = optional.get();
-                        if (!CreakingHeartBlock.isNaturalNight(level) && !creaking.isPersistenceRequired()
+                        if (!level.environmentAttributes().getValue(EnvironmentAttributes.CREAKING_ACTIVE, blockPos) && !creaking.isPersistenceRequired()
                             || creakingHeartBlockEntity.distanceToCreaking() > 34.0
                             || creaking.playerIsStuckInYou()) {
                             creakingHeartBlockEntity.removeProtector(null);
@@ -141,8 +142,10 @@ public class CreakingHeartBlockEntity extends BlockEntity {
             return blockState.setValue(CreakingHeartBlock.STATE, CreakingHeartState.UPROOTED);
         }
 
-        boolean bl = CreakingHeartBlock.isNaturalNight(level);
-        return blockState.setValue(CreakingHeartBlock.STATE, bl ? CreakingHeartState.AWAKE : CreakingHeartState.DORMANT);
+        CreakingHeartState creakingHeartState = level.environmentAttributes().getValue(EnvironmentAttributes.CREAKING_ACTIVE, blockPos)
+            ? CreakingHeartState.AWAKE
+            : CreakingHeartState.DORMANT;
+        return blockState.setValue(CreakingHeartBlock.STATE, creakingHeartState);
     }
 
     private double distanceToCreaking() {

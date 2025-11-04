@@ -39,7 +39,6 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
@@ -66,6 +65,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -156,7 +156,7 @@ public class Options {
                 case AFK -> Tooltip.create(INACTIVITY_FPS_LIMIT_TOOLTIP_AFK);
             };
         },
-        OptionInstance.forOptionEnum(),
+        (component, inactivityFpsLimit) -> inactivityFpsLimit.caption(),
         new OptionInstance.Enum<>(Arrays.asList(InactivityFpsLimit.values()), InactivityFpsLimit.CODEC),
         InactivityFpsLimit.AFK,
         inactivityFpsLimit -> {}
@@ -164,7 +164,7 @@ public class Options {
     private final OptionInstance<CloudStatus> cloudStatus = new OptionInstance<>(
         "options.renderClouds",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
+        (component, cloudStatus) -> cloudStatus.caption(),
         new OptionInstance.Enum<>(
             Arrays.asList(CloudStatus.values()),
             Codec.withAlternative(CloudStatus.CODEC, Codec.BOOL, boolean_ -> boolean_ ? CloudStatus.FANCY : CloudStatus.OFF)
@@ -244,8 +244,8 @@ public class Options {
                 case NEARBY -> Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_NEARBY);
             };
         },
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(PrioritizeChunkUpdates.values()), Codec.INT.xmap(PrioritizeChunkUpdates::byId, PrioritizeChunkUpdates::getId)),
+        (component, prioritizeChunkUpdates) -> prioritizeChunkUpdates.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(PrioritizeChunkUpdates.values()), PrioritizeChunkUpdates.LEGACY_CODEC),
         PrioritizeChunkUpdates.NONE,
         prioritizeChunkUpdates -> this.setGraphicsPresetToCustom()
     );
@@ -254,8 +254,8 @@ public class Options {
     private final OptionInstance<ChatVisiblity> chatVisibility = new OptionInstance<>(
         "options.chat.visibility",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(ChatVisiblity.values()), Codec.INT.xmap(ChatVisiblity::byId, ChatVisiblity::getId)),
+        (component, chatVisiblity) -> chatVisiblity.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(ChatVisiblity.values()), ChatVisiblity.LEGACY_CODEC),
         ChatVisiblity.FULL,
         chatVisiblity -> {}
     );
@@ -326,7 +326,7 @@ public class Options {
     private final OptionInstance<HumanoidArm> mainHand = new OptionInstance<>(
         "options.mainHand",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
+        (component, humanoidArm) -> humanoidArm.caption(),
         new OptionInstance.Enum<>(Arrays.asList(HumanoidArm.values()), HumanoidArm.CODEC),
         HumanoidArm.RIGHT,
         humanoidArm -> {}
@@ -412,8 +412,8 @@ public class Options {
     private final OptionInstance<AttackIndicatorStatus> attackIndicator = new OptionInstance<>(
         "options.attackIndicator",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(AttackIndicatorStatus.values()), Codec.INT.xmap(AttackIndicatorStatus::byId, AttackIndicatorStatus::getId)),
+        (component, attackIndicatorStatus) -> attackIndicatorStatus.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(AttackIndicatorStatus.values()), AttackIndicatorStatus.LEGACY_CODEC),
         AttackIndicatorStatus.CROSSHAIR,
         attackIndicatorStatus -> {}
     );
@@ -836,8 +836,8 @@ public class Options {
     private final OptionInstance<ParticleStatus> particles = new OptionInstance<>(
         "options.particles",
         OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(ParticleStatus.values()), Codec.INT.xmap(ParticleStatus::byId, ParticleStatus::getId)),
+        (component, particleStatus) -> particleStatus.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(ParticleStatus.values()), ParticleStatus.LEGACY_CODEC),
         ParticleStatus.ALL,
         particleStatus -> this.setGraphicsPresetToCustom()
     );
@@ -847,7 +847,7 @@ public class Options {
         (component, narratorStatus) -> this.minecraft.getNarrator().isActive()
             ? narratorStatus.getName()
             : Component.translatable("options.narrator.notavailable"),
-        new OptionInstance.Enum<>(Arrays.asList(NarratorStatus.values()), Codec.INT.xmap(NarratorStatus::byId, NarratorStatus::getId)),
+        new OptionInstance.Enum<>(Arrays.asList(NarratorStatus.values()), NarratorStatus.LEGACY_CODEC),
         NarratorStatus.OFF,
         narratorStatus -> this.minecraft.getNarrator().updateNarratorStatus(narratorStatus)
     );
@@ -885,7 +885,7 @@ public class Options {
     private final OptionInstance<MusicManager.MusicFrequency> musicFrequency = new OptionInstance<>(
         "options.music_frequency",
         OptionInstance.cachedConstantTooltip(MUSIC_FREQUENCY_TOOLTIP),
-        OptionInstance.forOptionEnum(),
+        (component, musicFrequency) -> musicFrequency.caption(),
         new OptionInstance.Enum<>(Arrays.asList(MusicManager.MusicFrequency.values()), MusicManager.MusicFrequency.CODEC),
         MusicManager.MusicFrequency.DEFAULT,
         musicFrequency -> Minecraft.getInstance().getMusicManager().setMinutesBetweenSongs(musicFrequency)
@@ -1212,7 +1212,11 @@ public class Options {
         return new OptionInstance<>(string, OptionInstance.noTooltip(), Options::percentValueOrOffLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, double_ -> {
             Minecraft minecraft = Minecraft.getInstance();
             SoundManager soundManager = minecraft.getSoundManager();
-            soundManager.updateSourceVolume(soundSource);
+            if ((soundSource == SoundSource.MASTER || soundSource == SoundSource.MUSIC) && this.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F) {
+                minecraft.getMusicManager().showNowPlayingToastIfNeeded();
+            }
+
+            soundManager.refreshCategoryVolume(soundSource);
             if (minecraft.level == null) {
                 SoundPreviewHandler.preview(soundManager, soundSource, double_.floatValue());
             }

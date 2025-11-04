@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -92,7 +93,7 @@ public class TurtleEggBlock extends Block {
 
     @Override
     protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (this.shouldUpdateHatchLevel(serverLevel) && onSand(serverLevel, blockPos)) {
+        if (this.shouldUpdateHatchLevel(serverLevel, blockPos) && onSand(serverLevel, blockPos)) {
             int i = blockState.getValue(HATCH);
             if (i < 2) {
                 serverLevel.playSound(null, blockPos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
@@ -132,13 +133,9 @@ public class TurtleEggBlock extends Block {
         }
     }
 
-    private boolean shouldUpdateHatchLevel(Level level) {
-        return isVeryEarlyMorning(level) || level.random.nextInt(500) == 0;
-    }
-
-    private static boolean isVeryEarlyMorning(Level level) {
-        long l = level.getDayTime() % 24000L;
-        return l > 21061L && l < 21905L;
+    private boolean shouldUpdateHatchLevel(Level level, BlockPos blockPos) {
+        float f = level.environmentAttributes().getValue(EnvironmentAttributes.TURTLE_EGG_HATCH_CHANCE, blockPos);
+        return f > 0.0F && level.random.nextFloat() < f;
     }
 
     @Override

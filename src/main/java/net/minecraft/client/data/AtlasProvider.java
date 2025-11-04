@@ -27,20 +27,18 @@ import net.minecraft.data.AtlasIds;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.equipment.trim.MaterialAssetGroup;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.item.equipment.trim.TrimPatterns;
 
 @Environment(EnvType.CLIENT)
 public class AtlasProvider implements DataProvider {
-    private static final ResourceLocation TRIM_PALETTE_KEY = ResourceLocation.withDefaultNamespace("trims/color_palettes/trim_palette");
-    private static final Map<String, ResourceLocation> TRIM_PALETTE_VALUES = extractAllMaterialAssets()
+    private static final Identifier TRIM_PALETTE_KEY = Identifier.withDefaultNamespace("trims/color_palettes/trim_palette");
+    private static final Map<String, Identifier> TRIM_PALETTE_VALUES = extractAllMaterialAssets()
         .collect(
-            Collectors.toMap(
-                MaterialAssetGroup.AssetInfo::suffix, assetInfo -> ResourceLocation.withDefaultNamespace("trims/color_palettes/" + assetInfo.suffix())
-            )
+            Collectors.toMap(MaterialAssetGroup.AssetInfo::suffix, assetInfo -> Identifier.withDefaultNamespace("trims/color_palettes/" + assetInfo.suffix()))
         );
     private static final List<ResourceKey<TrimPattern>> VANILLA_PATTERNS = List.of(
         TrimPatterns.SENTRY,
@@ -71,14 +69,14 @@ public class AtlasProvider implements DataProvider {
         this.pathProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "atlases");
     }
 
-    private static List<ResourceLocation> patternTextures() {
-        List<ResourceLocation> list = new ArrayList<>(VANILLA_PATTERNS.size() * HUMANOID_LAYERS.size());
+    private static List<Identifier> patternTextures() {
+        List<Identifier> list = new ArrayList<>(VANILLA_PATTERNS.size() * HUMANOID_LAYERS.size());
 
         for (ResourceKey<TrimPattern> resourceKey : VANILLA_PATTERNS) {
-            ResourceLocation resourceLocation = TrimPatterns.defaultAssetId(resourceKey);
+            Identifier identifier = TrimPatterns.defaultAssetId(resourceKey);
 
             for (EquipmentClientInfo.LayerType layerType : HUMANOID_LAYERS) {
-                list.add(resourceLocation.withPath(string -> layerType.trimAssetPrefix() + "/" + string));
+                list.add(identifier.withPath(string -> layerType.trimAssetPrefix() + "/" + string));
             }
         }
 
@@ -116,11 +114,16 @@ public class AtlasProvider implements DataProvider {
     private static List<SpriteSource> blocksList() {
         return List.of(
             forMapper(Sheets.BLOCKS_MAPPER),
-            forMapper(Sheets.ITEMS_MAPPER),
             forMapper(ConduitRenderer.MAPPER),
             forMaterial(BellRenderer.BELL_RESOURCE_LOCATION),
             forMaterial(Sheets.DECORATED_POT_SIDE),
-            forMaterial(EnchantTableRenderer.BOOK_LOCATION),
+            forMaterial(EnchantTableRenderer.BOOK_LOCATION)
+        );
+    }
+
+    private static List<SpriteSource> itemsList() {
+        return List.of(
+            forMapper(Sheets.ITEMS_MAPPER),
             new PalettedPermutations(
                 List.of(
                     ItemModelGenerators.TRIM_PREFIX_HELMET,
@@ -153,6 +156,7 @@ public class AtlasProvider implements DataProvider {
             this.storeAtlas(cachedOutput, AtlasIds.BANNER_PATTERNS, bannerPatterns()),
             this.storeAtlas(cachedOutput, AtlasIds.BEDS, simpleMapper(Sheets.BED_MAPPER)),
             this.storeAtlas(cachedOutput, AtlasIds.BLOCKS, blocksList()),
+            this.storeAtlas(cachedOutput, AtlasIds.ITEMS, itemsList()),
             this.storeAtlas(cachedOutput, AtlasIds.CHESTS, simpleMapper(Sheets.CHEST_MAPPER)),
             this.storeAtlas(cachedOutput, AtlasIds.DECORATED_POT, simpleMapper(Sheets.DECORATED_POT_MAPPER)),
             this.storeAtlas(cachedOutput, AtlasIds.GUI, guiSprites()),
@@ -166,8 +170,8 @@ public class AtlasProvider implements DataProvider {
         );
     }
 
-    private CompletableFuture<?> storeAtlas(CachedOutput cachedOutput, ResourceLocation resourceLocation, List<SpriteSource> list) {
-        return DataProvider.saveStable(cachedOutput, SpriteSources.FILE_CODEC, list, this.pathProvider.json(resourceLocation));
+    private CompletableFuture<?> storeAtlas(CachedOutput cachedOutput, Identifier identifier, List<SpriteSource> list) {
+        return DataProvider.saveStable(cachedOutput, SpriteSources.FILE_CODEC, list, this.pathProvider.json(identifier));
     }
 
     @Override

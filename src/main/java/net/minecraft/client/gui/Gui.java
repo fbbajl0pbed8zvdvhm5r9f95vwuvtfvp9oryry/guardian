@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
-import net.minecraft.Util;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -40,8 +39,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.StyledFormat;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -49,6 +48,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffect;
@@ -81,45 +81,37 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Gui {
-    private static final ResourceLocation CROSSHAIR_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair");
-    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/crosshair_attack_indicator_full");
-    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace(
-        "hud/crosshair_attack_indicator_background"
-    );
-    private static final ResourceLocation CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace(
-        "hud/crosshair_attack_indicator_progress"
-    );
-    private static final ResourceLocation EFFECT_BACKGROUND_AMBIENT_SPRITE = ResourceLocation.withDefaultNamespace("hud/effect_background_ambient");
-    private static final ResourceLocation EFFECT_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("hud/effect_background");
-    private static final ResourceLocation HOTBAR_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar");
-    private static final ResourceLocation HOTBAR_SELECTION_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
-    private static final ResourceLocation HOTBAR_OFFHAND_LEFT_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_offhand_left");
-    private static final ResourceLocation HOTBAR_OFFHAND_RIGHT_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_offhand_right");
-    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace(
-        "hud/hotbar_attack_indicator_background"
-    );
-    private static final ResourceLocation HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace(
-        "hud/hotbar_attack_indicator_progress"
-    );
-    private static final ResourceLocation ARMOR_EMPTY_SPRITE = ResourceLocation.withDefaultNamespace("hud/armor_empty");
-    private static final ResourceLocation ARMOR_HALF_SPRITE = ResourceLocation.withDefaultNamespace("hud/armor_half");
-    private static final ResourceLocation ARMOR_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/armor_full");
-    private static final ResourceLocation FOOD_EMPTY_HUNGER_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_empty_hunger");
-    private static final ResourceLocation FOOD_HALF_HUNGER_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_half_hunger");
-    private static final ResourceLocation FOOD_FULL_HUNGER_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_full_hunger");
-    private static final ResourceLocation FOOD_EMPTY_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_empty");
-    private static final ResourceLocation FOOD_HALF_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_half");
-    private static final ResourceLocation FOOD_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/food_full");
-    private static final ResourceLocation AIR_SPRITE = ResourceLocation.withDefaultNamespace("hud/air");
-    private static final ResourceLocation AIR_POPPING_SPRITE = ResourceLocation.withDefaultNamespace("hud/air_bursting");
-    private static final ResourceLocation AIR_EMPTY_SPRITE = ResourceLocation.withDefaultNamespace("hud/air_empty");
-    private static final ResourceLocation HEART_VEHICLE_CONTAINER_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/vehicle_container");
-    private static final ResourceLocation HEART_VEHICLE_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/vehicle_full");
-    private static final ResourceLocation HEART_VEHICLE_HALF_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/vehicle_half");
-    private static final ResourceLocation VIGNETTE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/vignette.png");
-    public static final ResourceLocation NAUSEA_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/nausea.png");
-    private static final ResourceLocation SPYGLASS_SCOPE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/spyglass_scope.png");
-    private static final ResourceLocation POWDER_SNOW_OUTLINE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/powder_snow_outline.png");
+    private static final Identifier CROSSHAIR_SPRITE = Identifier.withDefaultNamespace("hud/crosshair");
+    private static final Identifier CROSSHAIR_ATTACK_INDICATOR_FULL_SPRITE = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_full");
+    private static final Identifier CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_background");
+    private static final Identifier CROSSHAIR_ATTACK_INDICATOR_PROGRESS_SPRITE = Identifier.withDefaultNamespace("hud/crosshair_attack_indicator_progress");
+    private static final Identifier EFFECT_BACKGROUND_AMBIENT_SPRITE = Identifier.withDefaultNamespace("hud/effect_background_ambient");
+    private static final Identifier EFFECT_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("hud/effect_background");
+    private static final Identifier HOTBAR_SPRITE = Identifier.withDefaultNamespace("hud/hotbar");
+    private static final Identifier HOTBAR_SELECTION_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_selection");
+    private static final Identifier HOTBAR_OFFHAND_LEFT_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
+    private static final Identifier HOTBAR_OFFHAND_RIGHT_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
+    private static final Identifier HOTBAR_ATTACK_INDICATOR_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_attack_indicator_background");
+    private static final Identifier HOTBAR_ATTACK_INDICATOR_PROGRESS_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_attack_indicator_progress");
+    private static final Identifier ARMOR_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/armor_empty");
+    private static final Identifier ARMOR_HALF_SPRITE = Identifier.withDefaultNamespace("hud/armor_half");
+    private static final Identifier ARMOR_FULL_SPRITE = Identifier.withDefaultNamespace("hud/armor_full");
+    private static final Identifier FOOD_EMPTY_HUNGER_SPRITE = Identifier.withDefaultNamespace("hud/food_empty_hunger");
+    private static final Identifier FOOD_HALF_HUNGER_SPRITE = Identifier.withDefaultNamespace("hud/food_half_hunger");
+    private static final Identifier FOOD_FULL_HUNGER_SPRITE = Identifier.withDefaultNamespace("hud/food_full_hunger");
+    private static final Identifier FOOD_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/food_empty");
+    private static final Identifier FOOD_HALF_SPRITE = Identifier.withDefaultNamespace("hud/food_half");
+    private static final Identifier FOOD_FULL_SPRITE = Identifier.withDefaultNamespace("hud/food_full");
+    private static final Identifier AIR_SPRITE = Identifier.withDefaultNamespace("hud/air");
+    private static final Identifier AIR_POPPING_SPRITE = Identifier.withDefaultNamespace("hud/air_bursting");
+    private static final Identifier AIR_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/air_empty");
+    private static final Identifier HEART_VEHICLE_CONTAINER_SPRITE = Identifier.withDefaultNamespace("hud/heart/vehicle_container");
+    private static final Identifier HEART_VEHICLE_FULL_SPRITE = Identifier.withDefaultNamespace("hud/heart/vehicle_full");
+    private static final Identifier HEART_VEHICLE_HALF_SPRITE = Identifier.withDefaultNamespace("hud/heart/vehicle_half");
+    private static final Identifier VIGNETTE_LOCATION = Identifier.withDefaultNamespace("textures/misc/vignette.png");
+    public static final Identifier NAUSEA_LOCATION = Identifier.withDefaultNamespace("textures/misc/nausea.png");
+    private static final Identifier SPYGLASS_SCOPE_LOCATION = Identifier.withDefaultNamespace("textures/misc/spyglass_scope.png");
+    private static final Identifier POWDER_SNOW_OUTLINE_LOCATION = Identifier.withDefaultNamespace("textures/misc/powder_snow_outline.png");
     private static final Comparator<PlayerScoreEntry> SCORE_DISPLAY_ORDER = Comparator.comparing(PlayerScoreEntry::value)
         .reversed()
         .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
@@ -519,10 +511,10 @@ public class Gui {
         }
     }
 
-    public static ResourceLocation getMobEffectSprite(Holder<MobEffect> holder) {
+    public static Identifier getMobEffectSprite(Holder<MobEffect> holder) {
         return holder.unwrapKey()
-            .map(ResourceKey::location)
-            .map(resourceLocation -> resourceLocation.withPrefix("mob_effect/"))
+            .map(ResourceKey::identifier)
+            .map(identifier -> identifier.withPrefix("mob_effect/"))
             .orElseGet(MissingTextureAtlasSprite::getLocation);
     }
 
@@ -937,17 +929,17 @@ public class Gui {
 
         for (int l = 0; l < 10; l++) {
             int m = i;
-            ResourceLocation resourceLocation;
-            ResourceLocation resourceLocation2;
-            ResourceLocation resourceLocation3;
+            Identifier identifier;
+            Identifier identifier2;
+            Identifier identifier3;
             if (player.hasEffect(MobEffects.HUNGER)) {
-                resourceLocation = FOOD_EMPTY_HUNGER_SPRITE;
-                resourceLocation2 = FOOD_HALF_HUNGER_SPRITE;
-                resourceLocation3 = FOOD_FULL_HUNGER_SPRITE;
+                identifier = FOOD_EMPTY_HUNGER_SPRITE;
+                identifier2 = FOOD_HALF_HUNGER_SPRITE;
+                identifier3 = FOOD_FULL_HUNGER_SPRITE;
             } else {
-                resourceLocation = FOOD_EMPTY_SPRITE;
-                resourceLocation2 = FOOD_HALF_SPRITE;
-                resourceLocation3 = FOOD_FULL_SPRITE;
+                identifier = FOOD_EMPTY_SPRITE;
+                identifier2 = FOOD_HALF_SPRITE;
+                identifier3 = FOOD_FULL_SPRITE;
             }
 
             if (player.getFoodData().getSaturationLevel() <= 0.0F && this.tickCount % (k * 3 + 1) == 0) {
@@ -955,13 +947,13 @@ public class Gui {
             }
 
             int n = j - l * 8 - 9;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, n, m, 9, 9);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, n, m, 9, 9);
             if (l * 2 + 1 < k) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, n, m, 9, 9);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier3, n, m, 9, 9);
             }
 
             if (l * 2 + 1 == k) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, n, m, 9, 9);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier2, n, m, 9, 9);
             }
         }
     }
@@ -999,11 +991,11 @@ public class Gui {
         }
     }
 
-    private void renderTextureOverlay(GuiGraphics guiGraphics, ResourceLocation resourceLocation, float f) {
+    private void renderTextureOverlay(GuiGraphics guiGraphics, Identifier identifier, float f) {
         int i = ARGB.white(f);
         guiGraphics.blit(
             RenderPipelines.GUI_TEXTURED,
-            resourceLocation,
+            identifier,
             0,
             0,
             0.0F,
@@ -1328,96 +1320,96 @@ public class Gui {
     @Environment(EnvType.CLIENT)
     enum HeartType {
         CONTAINER(
-            ResourceLocation.withDefaultNamespace("hud/heart/container"),
-            ResourceLocation.withDefaultNamespace("hud/heart/container_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/container"),
-            ResourceLocation.withDefaultNamespace("hud/heart/container_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore"),
-            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore"),
-            ResourceLocation.withDefaultNamespace("hud/heart/container_hardcore_blinking")
+            Identifier.withDefaultNamespace("hud/heart/container"),
+            Identifier.withDefaultNamespace("hud/heart/container_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/container"),
+            Identifier.withDefaultNamespace("hud/heart/container_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/container_hardcore"),
+            Identifier.withDefaultNamespace("hud/heart/container_hardcore_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/container_hardcore"),
+            Identifier.withDefaultNamespace("hud/heart/container_hardcore_blinking")
         ),
         NORMAL(
-            ResourceLocation.withDefaultNamespace("hud/heart/full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/half_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/hardcore_half_blinking")
+            Identifier.withDefaultNamespace("hud/heart/full"),
+            Identifier.withDefaultNamespace("hud/heart/full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/half"),
+            Identifier.withDefaultNamespace("hud/heart/half_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/hardcore_full"),
+            Identifier.withDefaultNamespace("hud/heart/hardcore_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/hardcore_half"),
+            Identifier.withDefaultNamespace("hud/heart/hardcore_half_blinking")
         ),
         POISIONED(
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_half_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/poisoned_hardcore_half_blinking")
+            Identifier.withDefaultNamespace("hud/heart/poisoned_full"),
+            Identifier.withDefaultNamespace("hud/heart/poisoned_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/poisoned_half"),
+            Identifier.withDefaultNamespace("hud/heart/poisoned_half_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/poisoned_hardcore_full"),
+            Identifier.withDefaultNamespace("hud/heart/poisoned_hardcore_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/poisoned_hardcore_half"),
+            Identifier.withDefaultNamespace("hud/heart/poisoned_hardcore_half_blinking")
         ),
         WITHERED(
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_half_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/withered_hardcore_half_blinking")
+            Identifier.withDefaultNamespace("hud/heart/withered_full"),
+            Identifier.withDefaultNamespace("hud/heart/withered_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/withered_half"),
+            Identifier.withDefaultNamespace("hud/heart/withered_half_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/withered_hardcore_full"),
+            Identifier.withDefaultNamespace("hud/heart/withered_hardcore_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/withered_hardcore_half"),
+            Identifier.withDefaultNamespace("hud/heart/withered_hardcore_half_blinking")
         ),
         ABSORBING(
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_half_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/absorbing_hardcore_half_blinking")
+            Identifier.withDefaultNamespace("hud/heart/absorbing_full"),
+            Identifier.withDefaultNamespace("hud/heart/absorbing_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/absorbing_half"),
+            Identifier.withDefaultNamespace("hud/heart/absorbing_half_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/absorbing_hardcore_full"),
+            Identifier.withDefaultNamespace("hud/heart/absorbing_hardcore_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/absorbing_hardcore_half"),
+            Identifier.withDefaultNamespace("hud/heart/absorbing_hardcore_half_blinking")
         ),
         FROZEN(
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_half_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_full"),
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_full_blinking"),
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_half"),
-            ResourceLocation.withDefaultNamespace("hud/heart/frozen_hardcore_half_blinking")
+            Identifier.withDefaultNamespace("hud/heart/frozen_full"),
+            Identifier.withDefaultNamespace("hud/heart/frozen_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/frozen_half"),
+            Identifier.withDefaultNamespace("hud/heart/frozen_half_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/frozen_hardcore_full"),
+            Identifier.withDefaultNamespace("hud/heart/frozen_hardcore_full_blinking"),
+            Identifier.withDefaultNamespace("hud/heart/frozen_hardcore_half"),
+            Identifier.withDefaultNamespace("hud/heart/frozen_hardcore_half_blinking")
         );
 
-        private final ResourceLocation full;
-        private final ResourceLocation fullBlinking;
-        private final ResourceLocation half;
-        private final ResourceLocation halfBlinking;
-        private final ResourceLocation hardcoreFull;
-        private final ResourceLocation hardcoreFullBlinking;
-        private final ResourceLocation hardcoreHalf;
-        private final ResourceLocation hardcoreHalfBlinking;
+        private final Identifier full;
+        private final Identifier fullBlinking;
+        private final Identifier half;
+        private final Identifier halfBlinking;
+        private final Identifier hardcoreFull;
+        private final Identifier hardcoreFullBlinking;
+        private final Identifier hardcoreHalf;
+        private final Identifier hardcoreHalfBlinking;
 
         HeartType(
-            final ResourceLocation resourceLocation,
-            final ResourceLocation resourceLocation2,
-            final ResourceLocation resourceLocation3,
-            final ResourceLocation resourceLocation4,
-            final ResourceLocation resourceLocation5,
-            final ResourceLocation resourceLocation6,
-            final ResourceLocation resourceLocation7,
-            final ResourceLocation resourceLocation8
+            final Identifier identifier,
+            final Identifier identifier2,
+            final Identifier identifier3,
+            final Identifier identifier4,
+            final Identifier identifier5,
+            final Identifier identifier6,
+            final Identifier identifier7,
+            final Identifier identifier8
         ) {
-            this.full = resourceLocation;
-            this.fullBlinking = resourceLocation2;
-            this.half = resourceLocation3;
-            this.halfBlinking = resourceLocation4;
-            this.hardcoreFull = resourceLocation5;
-            this.hardcoreFullBlinking = resourceLocation6;
-            this.hardcoreHalf = resourceLocation7;
-            this.hardcoreHalfBlinking = resourceLocation8;
+            this.full = identifier;
+            this.fullBlinking = identifier2;
+            this.half = identifier3;
+            this.halfBlinking = identifier4;
+            this.hardcoreFull = identifier5;
+            this.hardcoreFullBlinking = identifier6;
+            this.hardcoreHalf = identifier7;
+            this.hardcoreHalfBlinking = identifier8;
         }
 
-        public ResourceLocation getSprite(boolean bl, boolean bl2, boolean bl3) {
+        public Identifier getSprite(boolean bl, boolean bl2, boolean bl3) {
             if (!bl) {
                 if (bl2) {
                     return bl3 ? this.halfBlinking : this.half;

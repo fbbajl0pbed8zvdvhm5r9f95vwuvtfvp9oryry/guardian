@@ -4,25 +4,25 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundSelectAdvancementsTabPacket> STREAM_CODEC = Packet.codec(
         ClientboundSelectAdvancementsTabPacket::write, ClientboundSelectAdvancementsTabPacket::new
     );
-    private final @Nullable ResourceLocation tab;
+    private final @Nullable Identifier tab;
 
-    public ClientboundSelectAdvancementsTabPacket(@Nullable ResourceLocation resourceLocation) {
-        this.tab = resourceLocation;
+    public ClientboundSelectAdvancementsTabPacket(@Nullable Identifier identifier) {
+        this.tab = identifier;
     }
 
     private ClientboundSelectAdvancementsTabPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.tab = friendlyByteBuf.readNullable(FriendlyByteBuf::readResourceLocation);
+        this.tab = friendlyByteBuf.readNullable(FriendlyByteBuf::readIdentifier);
     }
 
     private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeNullable(this.tab, FriendlyByteBuf::writeResourceLocation);
+        friendlyByteBuf.writeNullable(this.tab, FriendlyByteBuf::writeIdentifier);
     }
 
     @Override
@@ -34,7 +34,7 @@ public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGame
         clientGamePacketListener.handleSelectAdvancementsTab(this);
     }
 
-    public @Nullable ResourceLocation getTab() {
+    public @Nullable Identifier getTab() {
         return this.tab;
     }
 }

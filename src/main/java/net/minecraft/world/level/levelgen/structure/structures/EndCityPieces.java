@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.RandomizableContainer;
@@ -366,7 +366,7 @@ public class EndCityPieces {
 
     public static class EndCityPiece extends TemplateStructurePiece {
         public EndCityPiece(StructureTemplateManager structureTemplateManager, String string, BlockPos blockPos, Rotation rotation, boolean bl) {
-            super(StructurePieceType.END_CITY_PIECE, 0, structureTemplateManager, makeResourceLocation(string), string, makeSettings(bl, rotation), blockPos);
+            super(StructurePieceType.END_CITY_PIECE, 0, structureTemplateManager, makeIdentifier(string), string, makeSettings(bl, rotation), blockPos);
         }
 
         public EndCityPiece(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag) {
@@ -374,7 +374,7 @@ public class EndCityPieces {
                 StructurePieceType.END_CITY_PIECE,
                 compoundTag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(compoundTag.getBooleanOr("OW", false), compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+                identifier -> makeSettings(compoundTag.getBooleanOr("OW", false), compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
         }
 
@@ -384,12 +384,12 @@ public class EndCityPieces {
         }
 
         @Override
-        protected ResourceLocation makeTemplateLocation() {
-            return makeResourceLocation(this.templateName);
+        protected Identifier makeTemplateLocation() {
+            return makeIdentifier(this.templateName);
         }
 
-        private static ResourceLocation makeResourceLocation(String string) {
-            return ResourceLocation.withDefaultNamespace("end_city/" + string);
+        private static Identifier makeIdentifier(String string) {
+            return Identifier.withDefaultNamespace("end_city/" + string);
         }
 
         @Override

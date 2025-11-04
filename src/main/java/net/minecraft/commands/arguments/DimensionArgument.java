@@ -15,28 +15,28 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
-public class DimensionArgument implements ArgumentType<ResourceLocation> {
+public class DimensionArgument implements ArgumentType<Identifier> {
     private static final Collection<String> EXAMPLES = Stream.of(Level.OVERWORLD, Level.NETHER)
-        .map(resourceKey -> resourceKey.location().toString())
+        .map(resourceKey -> resourceKey.identifier().toString())
         .collect(Collectors.toList());
     private static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.dimension.invalid", object)
     );
 
-    public ResourceLocation parse(StringReader stringReader) throws CommandSyntaxException {
-        return ResourceLocation.read(stringReader);
+    public Identifier parse(StringReader stringReader) throws CommandSyntaxException {
+        return Identifier.read(stringReader);
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return commandContext.getSource() instanceof SharedSuggestionProvider
             ? SharedSuggestionProvider.suggestResource(
-                ((SharedSuggestionProvider)commandContext.getSource()).levels().stream().map(ResourceKey::location), suggestionsBuilder
+                ((SharedSuggestionProvider)commandContext.getSource()).levels().stream().map(ResourceKey::identifier), suggestionsBuilder
             )
             : Suggestions.empty();
     }
@@ -51,11 +51,11 @@ public class DimensionArgument implements ArgumentType<ResourceLocation> {
     }
 
     public static ServerLevel getDimension(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = commandContext.getArgument(string, ResourceLocation.class);
-        ResourceKey<Level> resourceKey = ResourceKey.create(Registries.DIMENSION, resourceLocation);
+        Identifier identifier = commandContext.getArgument(string, Identifier.class);
+        ResourceKey<Level> resourceKey = ResourceKey.create(Registries.DIMENSION, identifier);
         ServerLevel serverLevel = commandContext.getSource().getServer().getLevel(resourceKey);
         if (serverLevel == null) {
-            throw ERROR_INVALID_VALUE.create(resourceLocation);
+            throw ERROR_INVALID_VALUE.create(identifier);
         } else {
             return serverLevel;
         }

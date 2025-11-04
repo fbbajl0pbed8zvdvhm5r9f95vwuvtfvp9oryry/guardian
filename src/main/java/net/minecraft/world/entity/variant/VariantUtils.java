@@ -5,8 +5,8 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -24,13 +24,11 @@ public class VariantUtils {
     }
 
     public static <T> void writeVariant(ValueOutput valueOutput, Holder<T> holder) {
-        holder.unwrapKey().ifPresent(resourceKey -> valueOutput.store("variant", ResourceLocation.CODEC, resourceKey.location()));
+        holder.unwrapKey().ifPresent(resourceKey -> valueOutput.store("variant", Identifier.CODEC, resourceKey.identifier()));
     }
 
     public static <T> Optional<Holder<T>> readVariant(ValueInput valueInput, ResourceKey<? extends Registry<T>> resourceKey) {
-        return valueInput.read("variant", ResourceLocation.CODEC)
-            .map(resourceLocation -> ResourceKey.create(resourceKey, resourceLocation))
-            .flatMap(valueInput.lookup()::get);
+        return valueInput.read("variant", Identifier.CODEC).map(identifier -> ResourceKey.create(resourceKey, identifier)).flatMap(valueInput.lookup()::get);
     }
 
     public static <T extends PriorityProvider<SpawnContext, ?>> Optional<Holder.Reference<T>> selectVariantToSpawn(

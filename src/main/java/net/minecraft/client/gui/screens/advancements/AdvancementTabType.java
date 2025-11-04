@@ -4,21 +4,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 enum AdvancementTabType {
     ABOVE(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_left_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_right_selected")
+            Identifier.withDefaultNamespace("advancements/tab_above_left_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_above_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_above_right_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_left"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_right")
+            Identifier.withDefaultNamespace("advancements/tab_above_left"),
+            Identifier.withDefaultNamespace("advancements/tab_above_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_above_right")
         ),
         28,
         32,
@@ -26,14 +26,14 @@ enum AdvancementTabType {
     ),
     BELOW(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_left_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_right_selected")
+            Identifier.withDefaultNamespace("advancements/tab_below_left_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_below_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_below_right_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_left"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_right")
+            Identifier.withDefaultNamespace("advancements/tab_below_left"),
+            Identifier.withDefaultNamespace("advancements/tab_below_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_below_right")
         ),
         28,
         32,
@@ -41,14 +41,14 @@ enum AdvancementTabType {
     ),
     LEFT(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_top_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_bottom_selected")
+            Identifier.withDefaultNamespace("advancements/tab_left_top_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_left_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_left_bottom_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_top"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_bottom")
+            Identifier.withDefaultNamespace("advancements/tab_left_top"),
+            Identifier.withDefaultNamespace("advancements/tab_left_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_left_bottom")
         ),
         32,
         28,
@@ -56,14 +56,14 @@ enum AdvancementTabType {
     ),
     RIGHT(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_top_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_bottom_selected")
+            Identifier.withDefaultNamespace("advancements/tab_right_top_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_right_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_right_bottom_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_top"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_bottom")
+            Identifier.withDefaultNamespace("advancements/tab_right_top"),
+            Identifier.withDefaultNamespace("advancements/tab_right_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_right_bottom")
         ),
         32,
         28,
@@ -90,16 +90,16 @@ enum AdvancementTabType {
 
     public void draw(GuiGraphics guiGraphics, int i, int j, boolean bl, int k) {
         AdvancementTabType.Sprites sprites = bl ? this.selectedSprites : this.unselectedSprites;
-        ResourceLocation resourceLocation;
+        Identifier identifier;
         if (k == 0) {
-            resourceLocation = sprites.first();
+            identifier = sprites.first();
         } else if (k == this.max - 1) {
-            resourceLocation = sprites.last();
+            identifier = sprites.last();
         } else {
-            resourceLocation = sprites.middle();
+            identifier = sprites.middle();
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + this.getX(k), j + this.getY(k), this.width, this.height);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i + this.getX(k), j + this.getY(k), this.width, this.height);
     }
 
     public void drawIcon(GuiGraphics guiGraphics, int i, int j, int k, ItemStack itemStack) {
@@ -163,7 +163,7 @@ enum AdvancementTabType {
     }
 
     @Environment(EnvType.CLIENT)
-    record Sprites(ResourceLocation first, ResourceLocation middle, ResourceLocation last) {
+    record Sprites(Identifier first, Identifier middle, Identifier last) {
     }
 }
 

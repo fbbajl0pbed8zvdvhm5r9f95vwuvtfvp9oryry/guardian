@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -18,11 +17,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -135,8 +135,8 @@ public class MobEffect implements FeatureElement {
         return this.color;
     }
 
-    public MobEffect addAttributeModifier(Holder<Attribute> holder, ResourceLocation resourceLocation, double d, AttributeModifier.Operation operation) {
-        this.attributeModifiers.put(holder, new MobEffect.AttributeTemplate(resourceLocation, d, operation));
+    public MobEffect addAttributeModifier(Holder<Attribute> holder, Identifier identifier, double d, AttributeModifier.Operation operation) {
+        this.attributeModifiers.put(holder, new MobEffect.AttributeTemplate(identifier, d, operation));
         return this;
     }
 
@@ -197,7 +197,7 @@ public class MobEffect implements FeatureElement {
         return this.requiredFeatures;
     }
 
-    record AttributeTemplate(ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+    record AttributeTemplate(Identifier id, double amount, AttributeModifier.Operation operation) {
         public AttributeModifier create(int i) {
             return new AttributeModifier(this.id, this.amount * (i + 1), this.operation);
         }

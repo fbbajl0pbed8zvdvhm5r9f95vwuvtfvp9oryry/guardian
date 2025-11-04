@@ -3,7 +3,7 @@ package net.minecraft.world.level.storage.loot;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.util.context.ContextKeySet;
@@ -14,10 +14,10 @@ import org.jspecify.annotations.Nullable;
 public class LootParams {
     private final ServerLevel level;
     private final ContextMap params;
-    private final Map<ResourceLocation, LootParams.DynamicDrop> dynamicDrops;
+    private final Map<Identifier, LootParams.DynamicDrop> dynamicDrops;
     private final float luck;
 
-    public LootParams(ServerLevel serverLevel, ContextMap contextMap, Map<ResourceLocation, LootParams.DynamicDrop> map, float f) {
+    public LootParams(ServerLevel serverLevel, ContextMap contextMap, Map<Identifier, LootParams.DynamicDrop> map, float f) {
         this.level = serverLevel;
         this.params = contextMap;
         this.dynamicDrops = map;
@@ -32,8 +32,8 @@ public class LootParams {
         return this.params;
     }
 
-    public void addDynamicDrops(ResourceLocation resourceLocation, Consumer<ItemStack> consumer) {
-        LootParams.DynamicDrop dynamicDrop = this.dynamicDrops.get(resourceLocation);
+    public void addDynamicDrops(Identifier identifier, Consumer<ItemStack> consumer) {
+        LootParams.DynamicDrop dynamicDrop = this.dynamicDrops.get(identifier);
         if (dynamicDrop != null) {
             dynamicDrop.add(consumer);
         }
@@ -46,7 +46,7 @@ public class LootParams {
     public static class Builder {
         private final ServerLevel level;
         private final ContextMap.Builder params = new ContextMap.Builder();
-        private final Map<ResourceLocation, LootParams.DynamicDrop> dynamicDrops = Maps.newHashMap();
+        private final Map<Identifier, LootParams.DynamicDrop> dynamicDrops = Maps.newHashMap();
         private float luck;
 
         public Builder(ServerLevel serverLevel) {
@@ -75,8 +75,8 @@ public class LootParams {
             return this.params.getOptionalParameter(contextKey);
         }
 
-        public LootParams.Builder withDynamicDrop(ResourceLocation resourceLocation, LootParams.DynamicDrop dynamicDrop) {
-            LootParams.DynamicDrop dynamicDrop2 = this.dynamicDrops.put(resourceLocation, dynamicDrop);
+        public LootParams.Builder withDynamicDrop(Identifier identifier, LootParams.DynamicDrop dynamicDrop) {
+            LootParams.DynamicDrop dynamicDrop2 = this.dynamicDrops.put(identifier, dynamicDrop);
             if (dynamicDrop2 != null) {
                 throw new IllegalStateException("Duplicated dynamic drop '" + this.dynamicDrops + "'");
             } else {

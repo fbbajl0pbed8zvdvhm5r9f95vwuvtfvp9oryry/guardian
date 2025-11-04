@@ -10,16 +10,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFixedCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
-public record PaintingVariant(int width, int height, ResourceLocation assetId, Optional<Component> title, Optional<Component> author) {
+public record PaintingVariant(int width, int height, Identifier assetId, Optional<Component> title, Optional<Component> author) {
     public static final Codec<PaintingVariant> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ExtraCodecs.intRange(1, 16).fieldOf("width").forGetter(PaintingVariant::width),
                 ExtraCodecs.intRange(1, 16).fieldOf("height").forGetter(PaintingVariant::height),
-                ResourceLocation.CODEC.fieldOf("asset_id").forGetter(PaintingVariant::assetId),
+                Identifier.CODEC.fieldOf("asset_id").forGetter(PaintingVariant::assetId),
                 ComponentSerialization.CODEC.optionalFieldOf("title").forGetter(PaintingVariant::title),
                 ComponentSerialization.CODEC.optionalFieldOf("author").forGetter(PaintingVariant::author)
             )
@@ -30,7 +30,7 @@ public record PaintingVariant(int width, int height, ResourceLocation assetId, O
         PaintingVariant::width,
         ByteBufCodecs.VAR_INT,
         PaintingVariant::height,
-        ResourceLocation.STREAM_CODEC,
+        Identifier.STREAM_CODEC,
         PaintingVariant::assetId,
         ComponentSerialization.TRUSTED_OPTIONAL_STREAM_CODEC,
         PaintingVariant::title,

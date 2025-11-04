@@ -4,14 +4,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.FontDescription;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record AtlasSprite(ResourceLocation atlas, ResourceLocation sprite) implements ObjectInfo {
-    public static final ResourceLocation DEFAULT_ATLAS = AtlasIds.BLOCKS;
+public record AtlasSprite(Identifier atlas, Identifier sprite) implements ObjectInfo {
+    public static final Identifier DEFAULT_ATLAS = AtlasIds.BLOCKS;
     public static final MapCodec<AtlasSprite> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ResourceLocation.CODEC.optionalFieldOf("atlas", DEFAULT_ATLAS).forGetter(AtlasSprite::atlas),
-                ResourceLocation.CODEC.fieldOf("sprite").forGetter(AtlasSprite::sprite)
+                Identifier.CODEC.optionalFieldOf("atlas", DEFAULT_ATLAS).forGetter(AtlasSprite::atlas),
+                Identifier.CODEC.fieldOf("sprite").forGetter(AtlasSprite::sprite)
             )
             .apply(instance, AtlasSprite::new)
     );
@@ -26,8 +26,8 @@ public record AtlasSprite(ResourceLocation atlas, ResourceLocation sprite) imple
         return new FontDescription.AtlasSprite(this.atlas, this.sprite);
     }
 
-    private static String toShortName(ResourceLocation resourceLocation) {
-        return resourceLocation.getNamespace().equals("minecraft") ? resourceLocation.getPath() : resourceLocation.toString();
+    private static String toShortName(Identifier identifier) {
+        return identifier.getNamespace().equals("minecraft") ? identifier.getPath() : identifier.toString();
     }
 
     @Override

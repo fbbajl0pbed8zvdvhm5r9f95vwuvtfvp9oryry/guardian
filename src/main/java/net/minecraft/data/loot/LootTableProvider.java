@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.MappedRegistry;
@@ -21,9 +20,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.RandomSequence;
 import net.minecraft.world.level.levelgen.RandomSupport;
@@ -58,15 +58,15 @@ public class LootTableProvider implements DataProvider {
 
     private CompletableFuture<?> run(CachedOutput cachedOutput, HolderLookup.Provider provider) {
         WritableRegistry<LootTable> writableRegistry = new MappedRegistry<>(Registries.LOOT_TABLE, Lifecycle.experimental());
-        Map<RandomSupport.Seed128bit, ResourceLocation> map = new Object2ObjectOpenHashMap<>();
+        Map<RandomSupport.Seed128bit, Identifier> map = new Object2ObjectOpenHashMap<>();
         this.subProviders.forEach(subProviderEntry -> subProviderEntry.provider().apply(provider).generate((resourceKeyx, builder) -> {
-            ResourceLocation resourceLocation = sequenceIdForLootTable(resourceKeyx);
-            ResourceLocation resourceLocation2 = map.put(RandomSequence.seedForKey(resourceLocation), resourceLocation);
-            if (resourceLocation2 != null) {
-                Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + resourceLocation2 + " and " + resourceKeyx.location());
+            Identifier identifier = sequenceIdForLootTable(resourceKeyx);
+            Identifier identifier2 = map.put(RandomSequence.seedForKey(identifier), identifier);
+            if (identifier2 != null) {
+                Util.logAndPauseIfInIde("Loot table random sequence seed collision on " + identifier2 + " and " + resourceKeyx.identifier());
             }
 
-            builder.setRandomSequence(resourceLocation);
+            builder.setRandomSequence(identifier);
             LootTable lootTable = builder.setParamSet(subProviderEntry.paramSet).build();
             writableRegistry.register(resourceKeyx, lootTable, RegistrationInfo.BUILT_IN);
         }));
@@ -94,14 +94,14 @@ public class LootTableProvider implements DataProvider {
             return CompletableFuture.allOf(writableRegistry.entrySet().stream().map(entry -> {
                 ResourceKey<LootTable> resourceKeyx = entry.getKey();
                 LootTable lootTable = entry.getValue();
-                Path path = this.pathProvider.json(resourceKeyx.location());
+                Path path = this.pathProvider.json(resourceKeyx.identifier());
                 return DataProvider.saveStable(cachedOutput, provider, LootTable.DIRECT_CODEC, lootTable, path);
             }).toArray(CompletableFuture[]::new));
         }
     }
 
-    private static ResourceLocation sequenceIdForLootTable(ResourceKey<LootTable> resourceKey) {
-        return resourceKey.location();
+    private static Identifier sequenceIdForLootTable(ResourceKey<LootTable> resourceKey) {
+        return resourceKey.identifier();
     }
 
     @Override
@@ -112,7 +112,7 @@ public class LootTableProvider implements DataProvider {
     public record MissingTableProblem(ResourceKey<LootTable> id) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return "Missing built-in table: " + this.id.location();
+            return "Missing built-in table: " + this.id.identifier();
         }
     }
 

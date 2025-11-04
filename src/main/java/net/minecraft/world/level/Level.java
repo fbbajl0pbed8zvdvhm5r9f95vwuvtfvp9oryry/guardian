@@ -24,8 +24,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.sounds.SoundEvent;
@@ -39,6 +39,7 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.Entity;
@@ -86,9 +87,9 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
-    public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));
-    public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_nether"));
-    public static final ResourceKey<Level> END = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_end"));
+    public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("overworld"));
+    public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("the_nether"));
+    public static final ResourceKey<Level> END = ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("the_end"));
     public static final int MAX_LEVEL_SIZE = 30000000;
     public static final int LONG_PARTICLE_CLIP_RANGE = 512;
     public static final int SHORT_PARTICLE_CLIP_RANGE = 32;
@@ -123,7 +124,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final RegistryAccess registryAccess;
     private final DamageSources damageSources;
     private final PalettedContainerFactory palettedContainerFactory;
-    private final EnvironmentAttributeSystem environmentAttributes;
     private long subTickCount;
 
     protected Level(
@@ -147,7 +147,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.registryAccess = registryAccess;
         this.palettedContainerFactory = PalettedContainerFactory.create(registryAccess);
         this.damageSources = new DamageSources(registryAccess);
-        this.environmentAttributes = new EnvironmentAttributeSystem(holder, registryAccess, this.biomeManager);
     }
 
     @Override
@@ -360,15 +359,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return !this.dimensionType().hasFixedTime() && !this.isBrightOutside();
     }
 
-    public boolean isMoonVisible() {
-        if (!this.dimensionType().natural()) {
-            return false;
-        }
-
-        int i = (int)(this.getDayTime() % 24000L);
-        return i >= 12600 && i <= 23400;
-    }
-
     @Override
     public void playSound(@Nullable Entity entity, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
         this.playSound(entity, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, soundSource, f, g);
@@ -424,11 +414,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
-    }
-
-    public float getSunAngle(float f) {
-        float g = this.getTimeOfDay(f);
-        return g * (float) (Math.PI * 2);
     }
 
     public void addBlockEntityTicker(TickingBlockEntity tickingBlockEntity) {
@@ -634,10 +619,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public void updateSkyBrightness() {
-        double d = 1.0 - this.getRainLevel(1.0F) * 5.0F / 16.0;
-        double e = 1.0 - this.getThunderLevel(1.0F) * 5.0F / 16.0;
-        double f = 0.5 + 2.0 * Mth.clamp(Mth.cos(this.getTimeOfDay(1.0F) * (float) (Math.PI * 2)), -0.25, 0.25);
-        this.skyDarken = (int)((1.0 - f * d * e) * 11.0);
+        this.skyDarken = (int)(15.0F - this.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL));
     }
 
     public void setSpawnSettings(boolean bl) {
@@ -836,8 +818,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.rainLevel = g;
     }
 
-    private boolean canHaveWeather() {
-        return this.dimensionType().hasSkyLight() && !this.dimensionType().hasCeiling();
+    public boolean canHaveWeather() {
+        return this.dimensionType().hasSkyLight() && !this.dimensionType().hasCeiling() && this.dimension() != END;
     }
 
     public boolean isThundering() {
@@ -881,7 +863,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             return list.size() + " total; " + list.stream().map(Player::debugInfo).collect(Collectors.joining(", "));
         });
         crashReportCategory.setDetail("Chunk stats", this.getChunkSource()::gatherStats);
-        crashReportCategory.setDetail("Level dimension", () -> this.dimension().location().toString());
+        crashReportCategory.setDetail("Level dimension", () -> this.dimension().identifier().toString());
 
         try {
             this.levelData.fillCrashReportCategory(crashReportCategory, this);
@@ -994,9 +976,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.damageSources;
     }
 
-    public EnvironmentAttributeSystem environmentAttributes() {
-        return this.environmentAttributes;
-    }
+    public abstract EnvironmentAttributeSystem environmentAttributes();
 
     public abstract PotionBrewing potionBrewing();
 

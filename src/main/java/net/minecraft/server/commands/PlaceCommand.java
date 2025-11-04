@@ -8,12 +8,12 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Optional;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceKeyArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.TemplateMirrorArgument;
 import net.minecraft.commands.arguments.TemplateRotationArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -22,7 +22,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Mirror;
@@ -91,14 +91,14 @@ public class PlaceCommand {
                         .then(
                             Commands.argument("pool", ResourceKeyArgument.key(Registries.TEMPLATE_POOL))
                                 .then(
-                                    Commands.argument("target", ResourceLocationArgument.id())
+                                    Commands.argument("target", IdentifierArgument.id())
                                         .then(
                                             Commands.argument("max_depth", IntegerArgumentType.integer(1, 20))
                                                 .executes(
                                                     commandContext -> placeJigsaw(
                                                         commandContext.getSource(),
                                                         ResourceKeyArgument.getStructureTemplatePool(commandContext, "pool"),
-                                                        ResourceLocationArgument.getId(commandContext, "target"),
+                                                        IdentifierArgument.getId(commandContext, "target"),
                                                         IntegerArgumentType.getInteger(commandContext, "max_depth"),
                                                         BlockPos.containing(commandContext.getSource().getPosition())
                                                     )
@@ -109,7 +109,7 @@ public class PlaceCommand {
                                                             commandContext -> placeJigsaw(
                                                                 commandContext.getSource(),
                                                                 ResourceKeyArgument.getStructureTemplatePool(commandContext, "pool"),
-                                                                ResourceLocationArgument.getId(commandContext, "target"),
+                                                                IdentifierArgument.getId(commandContext, "target"),
                                                                 IntegerArgumentType.getInteger(commandContext, "max_depth"),
                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "position")
                                                             )
@@ -145,12 +145,12 @@ public class PlaceCommand {
                 .then(
                     Commands.literal("template")
                         .then(
-                            Commands.argument("template", ResourceLocationArgument.id())
+                            Commands.argument("template", IdentifierArgument.id())
                                 .suggests(SUGGEST_TEMPLATES)
                                 .executes(
                                     commandContext -> placeTemplate(
                                         commandContext.getSource(),
-                                        ResourceLocationArgument.getId(commandContext, "template"),
+                                        IdentifierArgument.getId(commandContext, "template"),
                                         BlockPos.containing(commandContext.getSource().getPosition()),
                                         Rotation.NONE,
                                         Mirror.NONE,
@@ -164,7 +164,7 @@ public class PlaceCommand {
                                         .executes(
                                             commandContext -> placeTemplate(
                                                 commandContext.getSource(),
-                                                ResourceLocationArgument.getId(commandContext, "template"),
+                                                IdentifierArgument.getId(commandContext, "template"),
                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
                                                 Rotation.NONE,
                                                 Mirror.NONE,
@@ -178,7 +178,7 @@ public class PlaceCommand {
                                                 .executes(
                                                     commandContext -> placeTemplate(
                                                         commandContext.getSource(),
-                                                        ResourceLocationArgument.getId(commandContext, "template"),
+                                                        IdentifierArgument.getId(commandContext, "template"),
                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
                                                         TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                         Mirror.NONE,
@@ -192,7 +192,7 @@ public class PlaceCommand {
                                                         .executes(
                                                             commandContext -> placeTemplate(
                                                                 commandContext.getSource(),
-                                                                ResourceLocationArgument.getId(commandContext, "template"),
+                                                                IdentifierArgument.getId(commandContext, "template"),
                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
                                                                 TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                                 TemplateMirrorArgument.getMirror(commandContext, "mirror"),
@@ -206,7 +206,7 @@ public class PlaceCommand {
                                                                 .executes(
                                                                     commandContext -> placeTemplate(
                                                                         commandContext.getSource(),
-                                                                        ResourceLocationArgument.getId(commandContext, "template"),
+                                                                        IdentifierArgument.getId(commandContext, "template"),
                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
                                                                         TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                                         TemplateMirrorArgument.getMirror(commandContext, "mirror"),
@@ -220,7 +220,7 @@ public class PlaceCommand {
                                                                         .executes(
                                                                             commandContext -> placeTemplate(
                                                                                 commandContext.getSource(),
-                                                                                ResourceLocationArgument.getId(commandContext, "template"),
+                                                                                IdentifierArgument.getId(commandContext, "template"),
                                                                                 BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
                                                                                 TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                                                 TemplateMirrorArgument.getMirror(commandContext, "mirror"),
@@ -234,7 +234,7 @@ public class PlaceCommand {
                                                                                 .executes(
                                                                                     commandContext -> placeTemplate(
                                                                                         commandContext.getSource(),
-                                                                                        ResourceLocationArgument.getId(commandContext, "template"),
+                                                                                        IdentifierArgument.getId(commandContext, "template"),
                                                                                         BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
                                                                                         TemplateRotationArgument.getRotation(commandContext, "rotation"),
                                                                                         TemplateMirrorArgument.getMirror(commandContext, "mirror"),
@@ -263,20 +263,18 @@ public class PlaceCommand {
             throw ERROR_FEATURE_FAILED.create();
         }
 
-        String string = reference.key().location().toString();
+        String string = reference.key().identifier().toString();
         commandSourceStack.sendSuccess(
             () -> Component.translatable("commands.place.feature.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
         );
         return 1;
     }
 
-    public static int placeJigsaw(
-        CommandSourceStack commandSourceStack, Holder<StructureTemplatePool> holder, ResourceLocation resourceLocation, int i, BlockPos blockPos
-    ) throws CommandSyntaxException {
+    public static int placeJigsaw(CommandSourceStack commandSourceStack, Holder<StructureTemplatePool> holder, Identifier identifier, int i, BlockPos blockPos) throws CommandSyntaxException {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         ChunkPos chunkPos = new ChunkPos(blockPos);
         checkLoaded(serverLevel, chunkPos, chunkPos);
-        if (!JigsawPlacement.generateJigsaw(serverLevel, holder, resourceLocation, i, blockPos, false)) {
+        if (!JigsawPlacement.generateJigsaw(serverLevel, holder, identifier, i, blockPos, false)) {
             throw ERROR_JIGSAW_FAILED.create();
         }
 
@@ -328,7 +326,7 @@ public class PlaceCommand {
                     chunkPosx
                 )
             );
-        String string = reference.key().location().toString();
+        String string = reference.key().identifier().toString();
         commandSourceStack.sendSuccess(
             () -> Component.translatable("commands.place.structure.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true
         );
@@ -336,27 +334,20 @@ public class PlaceCommand {
     }
 
     public static int placeTemplate(
-        CommandSourceStack commandSourceStack,
-        ResourceLocation resourceLocation,
-        BlockPos blockPos,
-        Rotation rotation,
-        Mirror mirror,
-        float f,
-        int i,
-        boolean bl
+        CommandSourceStack commandSourceStack, Identifier identifier, BlockPos blockPos, Rotation rotation, Mirror mirror, float f, int i, boolean bl
     ) throws CommandSyntaxException {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 
         Optional<StructureTemplate> optional;
         try {
-            optional = structureTemplateManager.get(resourceLocation);
-        } catch (ResourceLocationException resourceLocationException) {
-            throw ERROR_TEMPLATE_INVALID.create(resourceLocation);
+            optional = structureTemplateManager.get(identifier);
+        } catch (IdentifierException identifierException) {
+            throw ERROR_TEMPLATE_INVALID.create(identifier);
         }
 
         if (optional.isEmpty()) {
-            throw ERROR_TEMPLATE_INVALID.create(resourceLocation);
+            throw ERROR_TEMPLATE_INVALID.create(identifier);
         }
 
         StructureTemplate structureTemplate = optional.get();
@@ -375,7 +366,7 @@ public class PlaceCommand {
 
         commandSourceStack.sendSuccess(
             () -> Component.translatable(
-                "commands.place.template.success", Component.translationArg(resourceLocation), blockPos.getX(), blockPos.getY(), blockPos.getZ()
+                "commands.place.template.success", Component.translationArg(identifier), blockPos.getX(), blockPos.getY(), blockPos.getZ()
             ),
             true
         );

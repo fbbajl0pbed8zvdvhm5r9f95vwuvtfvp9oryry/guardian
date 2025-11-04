@@ -14,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Locale;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -31,10 +30,11 @@ import net.minecraft.commands.execution.tasks.CallFunction;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfileResults;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
@@ -220,11 +220,11 @@ public class DebugCommand {
         }
 
         @Override
-        public void onCall(int i, ResourceLocation resourceLocation, int j) {
+        public void onCall(int i, Identifier identifier, int j) {
             this.newLine();
             this.indentAndSave(i);
             this.output.print("[F] ");
-            this.output.print(resourceLocation);
+            this.output.print(identifier);
             this.output.print(" size=");
             this.output.println(j);
         }

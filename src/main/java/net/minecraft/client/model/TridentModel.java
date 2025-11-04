@@ -9,12 +9,12 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class TridentModel extends Model<Unit> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/trident.png");
+    public static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/trident.png");
 
     public TridentModel(ModelPart modelPart) {
         super(modelPart, RenderTypes::entitySolid);

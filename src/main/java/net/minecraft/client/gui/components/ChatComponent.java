@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.FormattedCharSequence;
@@ -48,7 +48,7 @@ public class ChatComponent {
     private static final int TIME_BEFORE_MESSAGE_DELETION = 60;
     private static final Component DELETED_CHAT_MESSAGE = Component.translatable("chat.deleted_marker").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
     public static final int MESSAGE_BOTTOM_TO_MESSAGE_TOP = 8;
-    public static final ResourceLocation QUEUE_EXPAND_ID = ResourceLocation.withDefaultNamespace("internal/expand_chat_queue");
+    public static final Identifier QUEUE_EXPAND_ID = Identifier.withDefaultNamespace("internal/expand_chat_queue");
     private static final Style QUEUE_EXPAND_TEXT_STYLE = Style.EMPTY
         .withClickEvent(new ClickEvent.Custom(QUEUE_EXPAND_ID, Optional.empty()))
         .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.queue.tooltip")));
@@ -92,7 +92,12 @@ public class ChatComponent {
 
     public void render(GuiGraphics guiGraphics, Font font, int i, int j, int k, boolean bl) {
         guiGraphics.pose().pushMatrix();
-        this.render(new ChatComponent.DrawingGraphicsAccess(guiGraphics, font, j, k), guiGraphics.guiHeight(), i, bl);
+        this.render(
+            bl ? new ChatComponent.DrawingFocusedGraphicsAccess(guiGraphics, font, j, k) : new ChatComponent.DrawingBackgroundGraphicsAccess(guiGraphics),
+            guiGraphics.guiHeight(),
+            i,
+            bl
+        );
         guiGraphics.pose().popMatrix();
     }
 
@@ -533,7 +538,47 @@ public class ChatComponent {
     }
 
     @Environment(EnvType.CLIENT)
-    static class DrawingGraphicsAccess implements ChatComponent.ChatGraphicsAccess, Consumer<Style> {
+    static class DrawingBackgroundGraphicsAccess implements ChatComponent.ChatGraphicsAccess {
+        private final GuiGraphics graphics;
+        private final ActiveTextCollector textRenderer;
+        private ActiveTextCollector.Parameters parameters;
+
+        public DrawingBackgroundGraphicsAccess(GuiGraphics guiGraphics) {
+            this.graphics = guiGraphics;
+            this.textRenderer = guiGraphics.textRenderer(GuiGraphics.HoveredTextEffects.NONE, null);
+            this.parameters = this.textRenderer.defaultParameters();
+        }
+
+        @Override
+        public void updatePose(Consumer<Matrix3x2f> consumer) {
+            consumer.accept(this.graphics.pose());
+            this.parameters = this.parameters.withPose(new Matrix3x2f(this.graphics.pose()));
+        }
+
+        @Override
+        public void fill(int i, int j, int k, int l, int m) {
+            this.graphics.fill(i, j, k, l, m);
+        }
+
+        @Override
+        public boolean handleMessage(int i, float f, FormattedCharSequence formattedCharSequence) {
+            this.textRenderer.accept(TextAlignment.LEFT, 0, i, this.parameters.withOpacity(f), formattedCharSequence);
+            return false;
+        }
+
+        @Override
+        public void handleTag(int i, int j, int k, int l, float f, GuiMessageTag guiMessageTag) {
+            int m = ARGB.color(f, guiMessageTag.indicatorColor());
+            this.graphics.fill(i, j, k, l, m);
+        }
+
+        @Override
+        public void handleTagIcon(int i, int j, boolean bl, GuiMessageTag guiMessageTag, GuiMessageTag.Icon icon) {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class DrawingFocusedGraphicsAccess implements ChatComponent.ChatGraphicsAccess, Consumer<Style> {
         private final GuiGraphics graphics;
         private final Font font;
         private final ActiveTextCollector textRenderer;
@@ -543,7 +588,7 @@ public class ChatComponent {
         private final Vector2f localMousePos = new Vector2f();
         private @Nullable Style hoveredStyle;
 
-        public DrawingGraphicsAccess(GuiGraphics guiGraphics, Font font, int i, int j) {
+        public DrawingFocusedGraphicsAccess(GuiGraphics guiGraphics, Font font, int i, int j) {
             this.graphics = guiGraphics;
             this.font = font;
             this.textRenderer = guiGraphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR, this);

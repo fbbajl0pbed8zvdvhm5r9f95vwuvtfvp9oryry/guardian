@@ -5,8 +5,8 @@ import java.util.Arrays;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class SectionBufferBuilderPack implements AutoCloseable {

@@ -9,7 +9,7 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -18,12 +18,12 @@ public abstract class ImageWidget extends AbstractWidget {
         super(i, j, k, l, CommonComponents.EMPTY);
     }
 
-    public static ImageWidget texture(int i, int j, ResourceLocation resourceLocation, int k, int l) {
-        return new ImageWidget.Texture(0, 0, i, j, resourceLocation, k, l);
+    public static ImageWidget texture(int i, int j, Identifier identifier, int k, int l) {
+        return new ImageWidget.Texture(0, 0, i, j, identifier, k, l);
     }
 
-    public static ImageWidget sprite(int i, int j, ResourceLocation resourceLocation) {
-        return new ImageWidget.Sprite(0, 0, i, j, resourceLocation);
+    public static ImageWidget sprite(int i, int j, Identifier identifier) {
+        return new ImageWidget.Sprite(0, 0, i, j, identifier);
     }
 
     @Override
@@ -39,7 +39,7 @@ public abstract class ImageWidget extends AbstractWidget {
         return false;
     }
 
-    public abstract void updateResource(ResourceLocation resourceLocation);
+    public abstract void updateResource(Identifier identifier);
 
     @Override
     public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
@@ -48,11 +48,11 @@ public abstract class ImageWidget extends AbstractWidget {
 
     @Environment(EnvType.CLIENT)
     static class Sprite extends ImageWidget {
-        private ResourceLocation sprite;
+        private Identifier sprite;
 
-        public Sprite(int i, int j, int k, int l, ResourceLocation resourceLocation) {
+        public Sprite(int i, int j, int k, int l, Identifier identifier) {
             super(i, j, k, l);
-            this.sprite = resourceLocation;
+            this.sprite = identifier;
         }
 
         @Override
@@ -61,20 +61,20 @@ public abstract class ImageWidget extends AbstractWidget {
         }
 
         @Override
-        public void updateResource(ResourceLocation resourceLocation) {
-            this.sprite = resourceLocation;
+        public void updateResource(Identifier identifier) {
+            this.sprite = identifier;
         }
     }
 
     @Environment(EnvType.CLIENT)
     static class Texture extends ImageWidget {
-        private ResourceLocation texture;
+        private Identifier texture;
         private final int textureWidth;
         private final int textureHeight;
 
-        public Texture(int i, int j, int k, int l, ResourceLocation resourceLocation, int m, int n) {
+        public Texture(int i, int j, int k, int l, Identifier identifier, int m, int n) {
             super(i, j, k, l);
-            this.texture = resourceLocation;
+            this.texture = identifier;
             this.textureWidth = m;
             this.textureHeight = n;
         }
@@ -96,8 +96,8 @@ public abstract class ImageWidget extends AbstractWidget {
         }
 
         @Override
-        public void updateResource(ResourceLocation resourceLocation) {
-            this.texture = resourceLocation;
+        public void updateResource(Identifier identifier) {
+            this.texture = identifier;
         }
     }
 }

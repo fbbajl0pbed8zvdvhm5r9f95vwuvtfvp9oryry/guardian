@@ -159,7 +159,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
         if (!this.noPhysics && this.isAlive() && hitResult.getType() != HitResult.Type.MISS) {
             this.hitTargetOrDeflectSelf(hitResult);
-            this.hasImpulse = true;
+            this.needsSync = true;
         }
 
         this.updateRotation();

@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.resources.IoSupplier;
@@ -17,7 +17,7 @@ public interface PackResources extends AutoCloseable {
 
     @Nullable IoSupplier<InputStream> getRootResource(String... strings);
 
-    @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation);
+    @Nullable IoSupplier<InputStream> getResource(PackType packType, Identifier identifier);
 
     void listResources(PackType packType, String string, String string2, PackResources.ResourceOutput resourceOutput);
 
@@ -39,7 +39,7 @@ public interface PackResources extends AutoCloseable {
     void close();
 
     @FunctionalInterface
-    interface ResourceOutput extends BiConsumer<ResourceLocation, IoSupplier<InputStream>> {
+    interface ResourceOutput extends BiConsumer<Identifier, IoSupplier<InputStream>> {
     }
 }
 

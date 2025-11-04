@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -25,22 +25,22 @@ public class AtlasGlyphProvider {
     final TextureAtlas atlas;
     final GlyphRenderTypes renderTypes;
     private final GlyphSource missingWrapper;
-    private final Map<ResourceLocation, GlyphSource> wrapperCache = new HashMap<>();
-    private final Function<ResourceLocation, GlyphSource> spriteResolver;
+    private final Map<Identifier, GlyphSource> wrapperCache = new HashMap<>();
+    private final Function<Identifier, GlyphSource> spriteResolver;
 
     public AtlasGlyphProvider(TextureAtlas textureAtlas) {
         this.atlas = textureAtlas;
         this.renderTypes = GlyphRenderTypes.createForColorTexture(textureAtlas.location());
         TextureAtlasSprite textureAtlasSprite = textureAtlas.missingSprite();
         this.missingWrapper = this.createSprite(textureAtlasSprite);
-        this.spriteResolver = resourceLocation -> {
-            TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite(resourceLocation);
+        this.spriteResolver = identifier -> {
+            TextureAtlasSprite textureAtlasSprite2 = textureAtlas.getSprite(identifier);
             return textureAtlasSprite2 == textureAtlasSprite ? this.missingWrapper : this.createSprite(textureAtlasSprite2);
         };
     }
 
-    public GlyphSource sourceForSprite(ResourceLocation resourceLocation) {
-        return this.wrapperCache.computeIfAbsent(resourceLocation, this.spriteResolver);
+    public GlyphSource sourceForSprite(Identifier identifier) {
+        return this.wrapperCache.computeIfAbsent(identifier, this.spriteResolver);
     }
 
     private GlyphSource createSprite(final TextureAtlasSprite textureAtlasSprite) {

@@ -14,8 +14,8 @@ import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.data.worldgen.features.VegetationFeatures;
 import net.minecraft.references.Items;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.valueproviders.ConstantInt;
@@ -7280,7 +7280,7 @@ public class Blocks {
     }
 
     private static ResourceKey<Block> vanillaBlockId(String string) {
-        return ResourceKey.create(Registries.BLOCK, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.BLOCK, Identifier.withDefaultNamespace(string));
     }
 
     private static Block register(String string, Function<BlockBehaviour.Properties, Block> function, BlockBehaviour.Properties properties) {

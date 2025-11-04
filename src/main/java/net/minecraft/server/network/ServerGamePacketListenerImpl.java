@@ -28,7 +28,6 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSigningContext;
@@ -137,8 +136,8 @@ import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.server.level.ServerLevel;
@@ -150,6 +149,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.TickThrottler;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
@@ -579,8 +579,8 @@ public class ServerGamePacketListenerImpl
     public void handleSeenAdvancements(ServerboundSeenAdvancementsPacket serverboundSeenAdvancementsPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundSeenAdvancementsPacket, this, this.player.level());
         if (serverboundSeenAdvancementsPacket.getAction() == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            ResourceLocation resourceLocation = Objects.requireNonNull(serverboundSeenAdvancementsPacket.getTab());
-            AdvancementHolder advancementHolder = this.server.getAdvancements().get(resourceLocation);
+            Identifier identifier = Objects.requireNonNull(serverboundSeenAdvancementsPacket.getTab());
+            AdvancementHolder advancementHolder = this.server.getAdvancements().get(identifier);
             if (advancementHolder != null) {
                 this.player.getAdvancements().setSelectedTab(advancementHolder);
             }
@@ -1935,7 +1935,7 @@ public class ServerGamePacketListenerImpl
                     if (this.player.getRecipeBook().contains(recipeHolder.id())) {
                         if (this.player.containerMenu instanceof RecipeBookMenu recipeBookMenu) {
                             if (recipeHolder.value().placementInfo().isImpossibleToPlace()) {
-                                LOGGER.debug("Player {} tried to place impossible recipe {}", this.player, recipeHolder.id().location());
+                                LOGGER.debug("Player {} tried to place impossible recipe {}", this.player, recipeHolder.id().identifier());
                                 return;
                             }
 

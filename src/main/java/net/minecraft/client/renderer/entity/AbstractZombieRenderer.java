@@ -7,7 +7,7 @@ import net.minecraft.client.model.ZombieModel;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.SwingAnimationType;
@@ -15,7 +15,7 @@ import net.minecraft.world.item.component.SwingAnimation;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractZombieRenderer<T extends Zombie, S extends ZombieRenderState, M extends ZombieModel<S>> extends HumanoidMobRenderer<T, S, M> {
-    private static final ResourceLocation ZOMBIE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/zombie/zombie.png");
+    private static final Identifier ZOMBIE_LOCATION = Identifier.withDefaultNamespace("textures/entity/zombie/zombie.png");
 
     protected AbstractZombieRenderer(
         EntityRendererProvider.Context context, M zombieModel, M zombieModel2, ArmorModelSet<M> armorModelSet, ArmorModelSet<M> armorModelSet2
@@ -24,7 +24,7 @@ public abstract class AbstractZombieRenderer<T extends Zombie, S extends ZombieR
         this.addLayer(new HumanoidArmorLayer<>(this, armorModelSet, armorModelSet2, context.getEquipmentRenderer()));
     }
 
-    public ResourceLocation getTextureLocation(S zombieRenderState) {
+    public Identifier getTextureLocation(S zombieRenderState) {
         return ZOMBIE_LOCATION;
     }
 

@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import net.minecraft.FileUtil;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
@@ -35,10 +34,11 @@ import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.advancements.AdvancementVisibilityEvaluator;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -142,10 +142,10 @@ public class PlayerAdvancements {
     }
 
     private void applyFrom(ServerAdvancementManager serverAdvancementManager, PlayerAdvancements.Data data) {
-        data.forEach((resourceLocation, advancementProgress) -> {
-            AdvancementHolder advancementHolder = serverAdvancementManager.get(resourceLocation);
+        data.forEach((identifier, advancementProgress) -> {
+            AdvancementHolder advancementHolder = serverAdvancementManager.get(identifier);
             if (advancementHolder == null) {
-                LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", resourceLocation, this.playerSavePath);
+                LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", identifier, this.playerSavePath);
             } else {
                 this.startProgress(advancementHolder, advancementProgress);
                 this.progressChanged.add(advancementHolder);
@@ -155,7 +155,7 @@ public class PlayerAdvancements {
     }
 
     private PlayerAdvancements.Data asData() {
-        Map<ResourceLocation, AdvancementProgress> map = new LinkedHashMap<>();
+        Map<Identifier, AdvancementProgress> map = new LinkedHashMap<>();
         this.progress.forEach((advancementHolder, advancementProgress) -> {
             if (advancementProgress.hasProgress()) {
                 map.put(advancementHolder.id(), advancementProgress);
@@ -246,9 +246,9 @@ public class PlayerAdvancements {
 
     public void flushDirty(ServerPlayer serverPlayer, boolean bl) {
         if (this.isFirstPacket || !this.rootsToUpdate.isEmpty() || !this.progressChanged.isEmpty()) {
-            Map<ResourceLocation, AdvancementProgress> map = new HashMap<>();
+            Map<Identifier, AdvancementProgress> map = new HashMap<>();
             Set<AdvancementHolder> set = new HashSet<>();
-            Set<ResourceLocation> set2 = new HashSet<>();
+            Set<Identifier> set2 = new HashSet<>();
 
             for (AdvancementNode advancementNode : this.rootsToUpdate) {
                 this.updateTreeVisibility(advancementNode, set, set2);
@@ -299,7 +299,7 @@ public class PlayerAdvancements {
         this.progress.put(advancementHolder, advancementProgress);
     }
 
-    private void updateTreeVisibility(AdvancementNode advancementNode, Set<AdvancementHolder> set, Set<ResourceLocation> set2) {
+    private void updateTreeVisibility(AdvancementNode advancementNode, Set<AdvancementHolder> set, Set<Identifier> set2) {
         AdvancementVisibilityEvaluator.evaluateVisibility(
             advancementNode, advancementNodex -> this.getOrStartProgress(advancementNodex.holder()).isDone(), (advancementNodex, bl) -> {
                 AdvancementHolder advancementHolder = advancementNodex.holder();
@@ -317,11 +317,11 @@ public class PlayerAdvancements {
         );
     }
 
-    record Data(Map<ResourceLocation, AdvancementProgress> map) {
-        public static final Codec<PlayerAdvancements.Data> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, AdvancementProgress.CODEC)
+    record Data(Map<Identifier, AdvancementProgress> map) {
+        public static final Codec<PlayerAdvancements.Data> CODEC = Codec.unboundedMap(Identifier.CODEC, AdvancementProgress.CODEC)
             .xmap(PlayerAdvancements.Data::new, PlayerAdvancements.Data::map);
 
-        public void forEach(BiConsumer<ResourceLocation, AdvancementProgress> biConsumer) {
+        public void forEach(BiConsumer<Identifier, AdvancementProgress> biConsumer) {
             this.map.entrySet().stream().sorted(Entry.comparingByValue()).forEach(entry -> biConsumer.accept(entry.getKey(), entry.getValue()));
         }
     }

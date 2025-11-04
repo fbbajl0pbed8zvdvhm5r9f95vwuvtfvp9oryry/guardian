@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -163,9 +163,12 @@ public abstract class SingleQuadParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Layer(boolean translucent, ResourceLocation textureAtlasLocation, RenderPipeline pipeline) {
+    public record Layer(boolean translucent, Identifier textureAtlasLocation, RenderPipeline pipeline) {
         public static final SingleQuadParticle.Layer TERRAIN = new SingleQuadParticle.Layer(
             true, TextureAtlas.LOCATION_BLOCKS, RenderPipelines.TRANSLUCENT_PARTICLE
+        );
+        public static final SingleQuadParticle.Layer ITEMS = new SingleQuadParticle.Layer(
+            true, TextureAtlas.LOCATION_ITEMS, RenderPipelines.TRANSLUCENT_PARTICLE
         );
         public static final SingleQuadParticle.Layer OPAQUE = new SingleQuadParticle.Layer(
             false, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.OPAQUE_PARTICLE

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -76,8 +76,8 @@ public abstract class SpriteIconButton extends Button {
             return this;
         }
 
-        public SpriteIconButton.Builder sprite(ResourceLocation resourceLocation, int i, int j) {
-            this.sprite = new WidgetSprites(resourceLocation);
+        public SpriteIconButton.Builder sprite(Identifier identifier, int i, int j) {
+            this.sprite = new WidgetSprites(identifier);
             this.spriteWidth = i;
             this.spriteHeight = j;
             return this;

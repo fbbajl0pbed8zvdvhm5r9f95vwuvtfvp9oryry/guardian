@@ -7,19 +7,19 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.DolphinCarryingItemLayer;
 import net.minecraft.client.renderer.entity.state.DolphinRenderState;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.Dolphin;
 
 @Environment(EnvType.CLIENT)
 public class DolphinRenderer extends AgeableMobRenderer<Dolphin, DolphinRenderState, DolphinModel> {
-    private static final ResourceLocation DOLPHIN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/dolphin.png");
+    private static final Identifier DOLPHIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/dolphin.png");
 
     public DolphinRenderer(EntityRendererProvider.Context context) {
         super(context, new DolphinModel(context.bakeLayer(ModelLayers.DOLPHIN)), new DolphinModel(context.bakeLayer(ModelLayers.DOLPHIN_BABY)), 0.7F);
         this.addLayer(new DolphinCarryingItemLayer(this));
     }
 
-    public ResourceLocation getTextureLocation(DolphinRenderState dolphinRenderState) {
+    public Identifier getTextureLocation(DolphinRenderState dolphinRenderState) {
         return DOLPHIN_LOCATION;
     }
 

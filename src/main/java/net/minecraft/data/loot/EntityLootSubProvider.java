@@ -11,15 +11,15 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.DataComponentMatchers;
-import net.minecraft.advancements.critereon.EnchantmentPredicate;
-import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.SheepPredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.EnchantmentPredicate;
+import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.SheepPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
@@ -133,7 +133,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                             Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entityType);
                             if (entityType.isEnabled(this.required) && (map == null || !map.containsKey(optional.get()))) {
                                 throw new IllegalStateException(
-                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", optional.get(), reference.key().location())
+                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", optional.get(), reference.key().identifier())
                                 );
                             }
 
@@ -142,7 +142,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                                     (resourceKey, builder) -> {
                                         if (!set.add((ResourceKey<LootTable>)resourceKey)) {
                                             throw new IllegalStateException(
-                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", resourceKey, reference.key().location())
+                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", resourceKey, reference.key().identifier())
                                             );
                                         }
 
@@ -157,8 +157,8 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                                     String.format(
                                         Locale.ROOT,
                                         "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
-                                        map2.keySet().stream().map(resourceKey -> resourceKey.location().toString()).collect(Collectors.joining(",")),
-                                        reference.key().location()
+                                        map2.keySet().stream().map(resourceKey -> resourceKey.identifier().toString()).collect(Collectors.joining(",")),
+                                        reference.key().identifier()
                                     )
                                 );
                             }

@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class EnergySwirlLayer<S extends EntityRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
@@ -42,7 +42,7 @@ public abstract class EnergySwirlLayer<S extends EntityRenderState, M extends En
 
     protected abstract float xOffset(float f);
 
-    protected abstract ResourceLocation getTextureLocation();
+    protected abstract Identifier getTextureLocation();
 
     protected abstract M model();
 }

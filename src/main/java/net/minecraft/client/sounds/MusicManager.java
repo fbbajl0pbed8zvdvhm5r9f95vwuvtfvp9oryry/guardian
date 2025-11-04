@@ -1,17 +1,17 @@
 package net.minecraft.client.sounds;
 
 import com.mojang.serialization.Codec;
-import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.OptionEnum;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import org.jspecify.annotations.Nullable;
@@ -65,12 +65,12 @@ public class MusicManager {
     }
 
     private static boolean canReplace(Music music, SoundInstance soundInstance) {
-        return music.replaceCurrentMusic() && !music.sound().value().location().equals(soundInstance.getLocation());
+        return music.replaceCurrentMusic() && !music.sound().value().location().equals(soundInstance.getIdentifier());
     }
 
     public void startPlaying(Music music) {
         SoundEvent soundEvent = music.sound().value();
-        this.currentMusic = SimpleSoundInstance.forMusic(soundEvent, this.currentGain);
+        this.currentMusic = SimpleSoundInstance.forMusic(soundEvent);
         switch (this.minecraft.getSoundManager().play(this.currentMusic)) {
             case STARTED:
                 this.minecraft.getToastManager().showNowPlayingToast();
@@ -132,13 +132,13 @@ public class MusicManager {
             this.stopPlaying();
             return false;
         } else {
-            this.minecraft.getSoundManager().setVolume(this.currentMusic, this.currentGain);
+            this.minecraft.getSoundManager().updateCategoryVolume(SoundSource.MUSIC, this.currentGain);
             return true;
         }
     }
 
     public boolean isPlayingMusic(Music music) {
-        return this.currentMusic == null ? false : music.sound().value().location().equals(this.currentMusic.getLocation());
+        return this.currentMusic == null ? false : music.sound().value().location().equals(this.currentMusic.getIdentifier());
     }
 
     public @Nullable String getCurrentMusicTranslationKey() {
@@ -158,21 +158,20 @@ public class MusicManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum MusicFrequency implements OptionEnum, StringRepresentable {
-        DEFAULT(20),
-        FREQUENT(10),
-        CONSTANT(0);
+    public enum MusicFrequency implements StringRepresentable {
+        DEFAULT("DEFAULT", "options.music_frequency.default", 20),
+        FREQUENT("FREQUENT", "options.music_frequency.frequent", 10),
+        CONSTANT("CONSTANT", "options.music_frequency.constant", 0);
 
         public static final Codec<MusicManager.MusicFrequency> CODEC = StringRepresentable.fromEnum(MusicManager.MusicFrequency::values);
-        private static final String KEY_PREPEND = "options.music_frequency.";
-        private final int id;
+        private final String name;
         private final int maxFrequency;
-        private final String key;
+        private final Component caption;
 
-        MusicFrequency(final int i) {
-            this.id = i;
+        MusicFrequency(final String string, final String string2, final int i) {
+            this.name = string;
             this.maxFrequency = i * 1200;
-            this.key = "options.music_frequency." + this.name().toLowerCase(Locale.ROOT);
+            this.caption = Component.translatable(string2);
         }
 
         int getNextSongDelay(@Nullable Music music, RandomSource randomSource) {
@@ -189,19 +188,13 @@ public class MusicManager {
             return Mth.nextInt(randomSource, i, j);
         }
 
-        @Override
-        public int getId() {
-            return this.id;
-        }
-
-        @Override
-        public String getKey() {
-            return this.key;
+        public Component caption() {
+            return this.caption;
         }
 
         @Override
         public String getSerializedName() {
-            return this.name();
+            return this.name;
         }
     }
 }

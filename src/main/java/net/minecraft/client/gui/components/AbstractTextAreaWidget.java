@@ -8,12 +8,12 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     private static final WidgetSprites BACKGROUND_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("widget/text_field"), ResourceLocation.withDefaultNamespace("widget/text_field_highlighted")
+        Identifier.withDefaultNamespace("widget/text_field"), Identifier.withDefaultNamespace("widget/text_field_highlighted")
     );
     private static final int INNER_PADDING = 4;
     public static final int DEFAULT_TOTAL_PADDING = 8;
@@ -102,8 +102,8 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     }
 
     protected void renderBorder(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        ResourceLocation resourceLocation = BACKGROUND_SPRITES.get(this.isActive(), this.isFocused());
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, k, l);
+        Identifier identifier = BACKGROUND_SPRITES.get(this.isActive(), this.isFocused());
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i, j, k, l);
     }
 
     protected boolean withinContentAreaTopBottom(int i, int j) {

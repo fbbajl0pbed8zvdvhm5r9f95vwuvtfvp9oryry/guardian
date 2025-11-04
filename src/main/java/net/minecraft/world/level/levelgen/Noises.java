@@ -3,8 +3,8 @@ package net.minecraft.world.level.levelgen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class Noises {
@@ -70,7 +70,7 @@ public class Noises {
     public static final ResourceKey<NormalNoise.NoiseParameters> NETHER_STATE_SELECTOR = createKey("nether_state_selector");
 
     private static ResourceKey<NormalNoise.NoiseParameters> createKey(String string) {
-        return ResourceKey.create(Registries.NOISE, ResourceLocation.withDefaultNamespace(string));
+        return ResourceKey.create(Registries.NOISE, Identifier.withDefaultNamespace(string));
     }
 
     public static NormalNoise instantiate(
@@ -79,7 +79,7 @@ public class Noises {
         ResourceKey<NormalNoise.NoiseParameters> resourceKey
     ) {
         Holder<NormalNoise.NoiseParameters> holder = holderGetter.getOrThrow(resourceKey);
-        return NormalNoise.create(positionalRandomFactory.fromHashOf(holder.unwrapKey().orElseThrow().location()), holder.value());
+        return NormalNoise.create(positionalRandomFactory.fromHashOf(holder.unwrapKey().orElseThrow().identifier()), holder.value());
     }
 }
 

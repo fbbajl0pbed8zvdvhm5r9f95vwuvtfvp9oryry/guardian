@@ -29,9 +29,9 @@ public record PiercingWeapon(
 ) {
     public static final Codec<PiercingWeapon> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("min_reach", 0.0F).forGetter(PiercingWeapon::minReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("max_reach", 3.0F).forGetter(PiercingWeapon::maxReach),
-                ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("hitbox_margin", 0.3F).forGetter(PiercingWeapon::hitboxMargin),
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("min_reach", 0.0F).forGetter(PiercingWeapon::minReach),
+                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("max_reach", 3.0F).forGetter(PiercingWeapon::maxReach),
+                ExtraCodecs.floatRange(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(PiercingWeapon::hitboxMargin),
                 Codec.BOOL.optionalFieldOf("deals_knockback", true).forGetter(PiercingWeapon::dealsKnockback),
                 Codec.BOOL.optionalFieldOf("dismounts", false).forGetter(PiercingWeapon::dismounts),
                 SoundEvent.CODEC.optionalFieldOf("sound").forGetter(PiercingWeapon::sound),
@@ -74,12 +74,12 @@ public record PiercingWeapon(
     }
 
     public static boolean canHitEntity(Entity entity, Entity entity2) {
-        if (!entity2.canBeHitByProjectile()) {
-            return false;
-        } else {
+        if (entity2.canBeHitByProjectile() && !entity2.isInvulnerable() && entity2.isAlive()) {
             return entity2 instanceof Player player && entity instanceof Player player2 && !player2.canHarmPlayer(player)
                 ? false
                 : !entity.isPassengerOfSameVehicle(entity2);
+        } else {
+            return false;
         }
     }
 

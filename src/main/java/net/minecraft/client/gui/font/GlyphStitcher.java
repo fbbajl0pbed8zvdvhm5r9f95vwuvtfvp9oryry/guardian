@@ -8,18 +8,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlyphStitcher implements AutoCloseable {
     private final TextureManager textureManager;
-    private final ResourceLocation texturePrefix;
+    private final Identifier texturePrefix;
     private final List<FontTexture> textures = new ArrayList<>();
 
-    public GlyphStitcher(TextureManager textureManager, ResourceLocation resourceLocation) {
+    public GlyphStitcher(TextureManager textureManager, Identifier identifier) {
         this.textureManager = textureManager;
-        this.texturePrefix = resourceLocation;
+        this.texturePrefix = identifier;
     }
 
     public void reset() {
@@ -45,18 +45,16 @@ public class GlyphStitcher implements AutoCloseable {
         }
 
         int i = this.textures.size();
-        ResourceLocation resourceLocation = this.textureName(i);
+        Identifier identifier = this.textureName(i);
         boolean bl = glyphBitmap.isColored();
-        GlyphRenderTypes glyphRenderTypes = bl
-            ? GlyphRenderTypes.createForColorTexture(resourceLocation)
-            : GlyphRenderTypes.createForIntensityTexture(resourceLocation);
-        FontTexture fontTexture2 = new FontTexture(resourceLocation::toString, glyphRenderTypes, bl);
+        GlyphRenderTypes glyphRenderTypes = bl ? GlyphRenderTypes.createForColorTexture(identifier) : GlyphRenderTypes.createForIntensityTexture(identifier);
+        FontTexture fontTexture2 = new FontTexture(identifier::toString, glyphRenderTypes, bl);
         this.textures.add(fontTexture2);
-        this.textureManager.register(resourceLocation, fontTexture2);
+        this.textureManager.register(identifier, fontTexture2);
         return fontTexture2.add(glyphInfo, glyphBitmap);
     }
 
-    private ResourceLocation textureName(int i) {
+    private Identifier textureName(int i) {
         return this.texturePrefix.withSuffix("/" + i);
     }
 }

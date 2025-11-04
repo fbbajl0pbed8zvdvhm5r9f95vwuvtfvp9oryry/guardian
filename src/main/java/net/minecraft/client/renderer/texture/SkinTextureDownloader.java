@@ -14,11 +14,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FileUtil;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -37,8 +37,8 @@ public class SkinTextureDownloader {
         this.mainThreadExecutor = executor;
     }
 
-    public CompletableFuture<ClientAsset.Texture> downloadAndRegisterSkin(ResourceLocation resourceLocation, Path path, String string, boolean bl) {
-        ClientAsset.DownloadedTexture downloadedTexture = new ClientAsset.DownloadedTexture(resourceLocation, string);
+    public CompletableFuture<ClientAsset.Texture> downloadAndRegisterSkin(Identifier identifier, Path path, String string, boolean bl) {
+        ClientAsset.DownloadedTexture downloadedTexture = new ClientAsset.DownloadedTexture(identifier, string);
         return CompletableFuture.<NativeImage>supplyAsync(() -> {
             NativeImage nativeImage;
             try {

@@ -15,17 +15,15 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 
 @Environment(EnvType.CLIENT)
 public class EffectsInInventory {
-    private static final ResourceLocation EFFECT_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("container/inventory/effect_background");
-    private static final ResourceLocation EFFECT_BACKGROUND_AMBIENT_SPRITE = ResourceLocation.withDefaultNamespace(
-        "container/inventory/effect_background_ambient"
-    );
+    private static final Identifier EFFECT_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("container/inventory/effect_background");
+    private static final Identifier EFFECT_BACKGROUND_AMBIENT_SPRITE = Identifier.withDefaultNamespace("container/inventory/effect_background_ambient");
     private static final int ICON_SIZE = 18;
     public static final int SPACING = 7;
     private static final int TEXT_X_OFFSET = 32;
@@ -67,26 +65,26 @@ public class EffectsInInventory {
         for (MobEffectInstance mobEffectInstance : iterable) {
             boolean bl = mobEffectInstance.isAmbient();
             Component component = this.getEffectName(mobEffectInstance);
-            int o = this.renderBackground(guiGraphics, font, component, i, n, bl, m);
-            this.renderText(guiGraphics, mobEffectInstance, component, font, i, n, o, j, k, l);
+            Component component2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F, this.minecraft.level.tickRateManager().tickrate());
+            int o = this.renderBackground(guiGraphics, font, component, component2, i, n, bl, m);
+            this.renderText(guiGraphics, component, component2, font, i, n, o, j, k, l);
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(mobEffectInstance.getEffect()), i + 7, n + 7, 18, 18);
             n += j;
         }
     }
 
-    private int renderBackground(GuiGraphics guiGraphics, Font font, Component component, int i, int j, boolean bl, int k) {
-        int l = Math.min(k, 32 + font.width(component) + 7);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, bl ? EFFECT_BACKGROUND_AMBIENT_SPRITE : EFFECT_BACKGROUND_SPRITE, i, j, l, 32);
-        return l;
+    private int renderBackground(GuiGraphics guiGraphics, Font font, Component component, Component component2, int i, int j, boolean bl, int k) {
+        int l = 32 + font.width(component) + 7;
+        int m = 32 + font.width(component2) + 7;
+        int n = Math.min(k, Math.max(l, m));
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, bl ? EFFECT_BACKGROUND_AMBIENT_SPRITE : EFFECT_BACKGROUND_SPRITE, i, j, n, 32);
+        return n;
     }
 
-    private void renderText(
-        GuiGraphics guiGraphics, MobEffectInstance mobEffectInstance, Component component, Font font, int i, int j, int k, int l, int m, int n
-    ) {
+    private void renderText(GuiGraphics guiGraphics, Component component, Component component2, Font font, int i, int j, int k, int l, int m, int n) {
         int o = i + 32;
         int p = j + 7;
         int q = k - 32 - 7;
-        Component component2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F, this.minecraft.level.tickRateManager().tickrate());
         boolean bl2;
         if (q > 0) {
             boolean bl = font.width(component) > q;

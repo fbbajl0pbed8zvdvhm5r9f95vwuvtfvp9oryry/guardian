@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class RenderLayer<S extends EntityRenderState, M extends EntityModel<? super S>> {
@@ -23,7 +23,7 @@ public abstract class RenderLayer<S extends EntityRenderState, M extends EntityM
 
     protected static <S extends LivingEntityRenderState> void coloredCutoutModelCopyLayerRender(
         Model<? super S> model,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
         int i,
@@ -32,13 +32,13 @@ public abstract class RenderLayer<S extends EntityRenderState, M extends EntityM
         int k
     ) {
         if (!livingEntityRenderState.isInvisible) {
-            renderColoredCutoutModel(model, resourceLocation, poseStack, submitNodeCollector, i, livingEntityRenderState, j, k);
+            renderColoredCutoutModel(model, identifier, poseStack, submitNodeCollector, i, livingEntityRenderState, j, k);
         }
     }
 
     protected static <S extends LivingEntityRenderState> void renderColoredCutoutModel(
         Model<? super S> model,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
         int i,
@@ -51,7 +51,7 @@ public abstract class RenderLayer<S extends EntityRenderState, M extends EntityM
                 model,
                 livingEntityRenderState,
                 poseStack,
-                RenderTypes.entityCutoutNoCull(resourceLocation),
+                RenderTypes.entityCutoutNoCull(identifier),
                 i,
                 LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
                 j,

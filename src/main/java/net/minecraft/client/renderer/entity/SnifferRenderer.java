@@ -5,19 +5,19 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SnifferModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.SnifferRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.phys.AABB;
 
 @Environment(EnvType.CLIENT)
 public class SnifferRenderer extends AgeableMobRenderer<Sniffer, SnifferRenderState, SnifferModel> {
-    private static final ResourceLocation SNIFFER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/sniffer/sniffer.png");
+    private static final Identifier SNIFFER_LOCATION = Identifier.withDefaultNamespace("textures/entity/sniffer/sniffer.png");
 
     public SnifferRenderer(EntityRendererProvider.Context context) {
         super(context, new SnifferModel(context.bakeLayer(ModelLayers.SNIFFER)), new SnifferModel(context.bakeLayer(ModelLayers.SNIFFER_BABY)), 1.1F);
     }
 
-    public ResourceLocation getTextureLocation(SnifferRenderState snifferRenderState) {
+    public Identifier getTextureLocation(SnifferRenderState snifferRenderState) {
         return SNIFFER_LOCATION;
     }
 

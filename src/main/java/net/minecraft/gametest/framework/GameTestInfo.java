@@ -16,8 +16,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -153,6 +153,7 @@ public class GameTestInfo {
     private void startTest() {
         if (!this.started) {
             this.started = true;
+            this.timer.start();
             this.getTestInstanceBlockEntity().setRunning();
 
             try {
@@ -169,8 +170,8 @@ public class GameTestInfo {
         this.runAtTickTimeMap.put(runnable, l);
     }
 
-    public ResourceLocation id() {
-        return this.test.key().location();
+    public Identifier id() {
+        return this.test.key().identifier();
     }
 
     public @Nullable BlockPos getTestBlockPos() {
@@ -312,7 +313,7 @@ public class GameTestInfo {
         return !this.test.value().required();
     }
 
-    public ResourceLocation getStructure() {
+    public Identifier getStructure() {
         return this.test.value().structure();
     }
 

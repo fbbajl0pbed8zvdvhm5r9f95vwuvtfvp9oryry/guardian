@@ -15,7 +15,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -29,6 +28,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -983,7 +983,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     public static class Properties {
-        public static final Codec<BlockBehaviour.Properties> CODEC = Codec.unit(() -> of());
+        public static final Codec<BlockBehaviour.Properties> CODEC = MapCodec.unitCodec(() -> of());
         Function<BlockState, MapColor> mapColor = blockState -> MapColor.NONE;
         boolean hasCollision = true;
         SoundType soundType = SoundType.STONE;
@@ -997,9 +997,9 @@ public abstract class BlockBehaviour implements FeatureElement {
         float jumpFactor = 1.0F;
         private @Nullable ResourceKey<Block> id;
         private DependantName<Block, Optional<ResourceKey<LootTable>>> drops = resourceKey -> Optional.of(
-            ResourceKey.create(Registries.LOOT_TABLE, resourceKey.location().withPrefix("blocks/"))
+            ResourceKey.create(Registries.LOOT_TABLE, resourceKey.identifier().withPrefix("blocks/"))
         );
-        private DependantName<Block, String> descriptionId = resourceKey -> Util.makeDescriptionId("block", resourceKey.location());
+        private DependantName<Block, String> descriptionId = resourceKey -> Util.makeDescriptionId("block", resourceKey.identifier());
         boolean canOcclude = true;
         boolean isAir;
         boolean ignitedByLava;

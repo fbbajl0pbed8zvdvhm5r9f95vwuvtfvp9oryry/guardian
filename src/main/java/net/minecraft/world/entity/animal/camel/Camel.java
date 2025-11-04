@@ -304,7 +304,7 @@ public class Camel extends AbstractHorse {
         );
         this.dashCooldown = 55;
         this.setDashing(true);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     public boolean isDashing() {
@@ -389,7 +389,7 @@ public class Camel extends AbstractHorse {
             this.doPlayerRide(player);
         }
 
-        return InteractionResult.SUCCESS;
+        return InteractionResult.CONSUME;
     }
 
     @Override

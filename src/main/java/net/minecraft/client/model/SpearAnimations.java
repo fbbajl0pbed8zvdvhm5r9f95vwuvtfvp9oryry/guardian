@@ -134,7 +134,7 @@ public class SpearAnimations {
                                     + 2.0F * useParams.swayScaleSlow()
                             )
                     ),
-                0.15F,
+                i * 0.15F,
                 0.0F,
                 0.0F
             );

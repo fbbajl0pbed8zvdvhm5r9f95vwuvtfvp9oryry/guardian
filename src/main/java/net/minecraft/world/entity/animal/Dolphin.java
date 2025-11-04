@@ -244,7 +244,7 @@ public class Dolphin extends AgeableWaterCreature {
                     );
                     this.setYRot(this.random.nextFloat() * 360.0F);
                     this.setOnGround(false);
-                    this.hasImpulse = true;
+                    this.needsSync = true;
                 }
             }
 

@@ -21,16 +21,12 @@ public class DebugEntryLocalDifficulty implements DebugScreenEntry {
         if (entity != null && levelChunk2 != null && level instanceof ServerLevel serverLevel) {
             BlockPos blockPos = entity.blockPosition();
             if (serverLevel.isInsideBuildHeight(blockPos.getY())) {
-                float f = serverLevel.getMoonBrightness();
+                float f = serverLevel.getMoonBrightness(blockPos);
                 long l = levelChunk2.getInhabitedTime();
                 DifficultyInstance difficultyInstance = new DifficultyInstance(serverLevel.getDifficulty(), serverLevel.getDayTime(), l, f);
                 debugScreenDisplayer.addLine(
                     String.format(
-                        Locale.ROOT,
-                        "Local Difficulty: %.2f // %.2f (Day %d)",
-                        difficultyInstance.getEffectiveDifficulty(),
-                        difficultyInstance.getSpecialMultiplier(),
-                        serverLevel.getDayCount()
+                        Locale.ROOT, "Local Difficulty: %.2f // %.2f", difficultyInstance.getEffectiveDifficulty(), difficultyInstance.getSpecialMultiplier()
                     )
                 );
             }

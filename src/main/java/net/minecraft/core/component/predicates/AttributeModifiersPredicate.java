@@ -4,15 +4,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.minecraft.advancements.critereon.CollectionPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate;
+import net.minecraft.advancements.criterion.CollectionPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -42,7 +42,7 @@ public record AttributeModifiersPredicate(Optional<CollectionPredicate<ItemAttri
 
     public record EntryPredicate(
         Optional<HolderSet<Attribute>> attribute,
-        Optional<ResourceLocation> id,
+        Optional<Identifier> id,
         MinMaxBounds.Doubles amount,
         Optional<AttributeModifier.Operation> operation,
         Optional<EquipmentSlotGroup> slot
@@ -52,7 +52,7 @@ public record AttributeModifiersPredicate(Optional<CollectionPredicate<ItemAttri
                     RegistryCodecs.homogeneousList(Registries.ATTRIBUTE)
                         .optionalFieldOf("attribute")
                         .forGetter(AttributeModifiersPredicate.EntryPredicate::attribute),
-                    ResourceLocation.CODEC.optionalFieldOf("id").forGetter(AttributeModifiersPredicate.EntryPredicate::id),
+                    Identifier.CODEC.optionalFieldOf("id").forGetter(AttributeModifiersPredicate.EntryPredicate::id),
                     MinMaxBounds.Doubles.CODEC
                         .optionalFieldOf("amount", MinMaxBounds.Doubles.ANY)
                         .forGetter(AttributeModifiersPredicate.EntryPredicate::amount),

@@ -27,7 +27,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
@@ -37,14 +37,16 @@ import org.slf4j.Logger;
 public class TextureAtlas extends AbstractTexture implements Dumpable, TickableTexture {
     private static final Logger LOGGER = LogUtils.getLogger();
     @Deprecated
-    public static final ResourceLocation LOCATION_BLOCKS = ResourceLocation.withDefaultNamespace("textures/atlas/blocks.png");
+    public static final Identifier LOCATION_BLOCKS = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
     @Deprecated
-    public static final ResourceLocation LOCATION_PARTICLES = ResourceLocation.withDefaultNamespace("textures/atlas/particles.png");
+    public static final Identifier LOCATION_ITEMS = Identifier.withDefaultNamespace("textures/atlas/items.png");
+    @Deprecated
+    public static final Identifier LOCATION_PARTICLES = Identifier.withDefaultNamespace("textures/atlas/particles.png");
     private List<TextureAtlasSprite> sprites = List.of();
     private List<SpriteContents.AnimationState> animatedTexturesStates = List.of();
-    private Map<ResourceLocation, TextureAtlasSprite> texturesByName = Map.of();
+    private Map<Identifier, TextureAtlasSprite> texturesByName = Map.of();
     private @Nullable TextureAtlasSprite missingSprite;
-    private final ResourceLocation location;
+    private final Identifier location;
     private final int maxSupportedTextureSize;
     private int width;
     private int height;
@@ -53,8 +55,8 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
     private GpuTextureView[] mipViews = new GpuTextureView[0];
     private @Nullable GpuBuffer spriteUbos;
 
-    public TextureAtlas(ResourceLocation resourceLocation) {
-        this.location = resourceLocation;
+    public TextureAtlas(Identifier identifier) {
+        this.location = identifier;
         this.maxSupportedTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
@@ -134,7 +136,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
         GpuDevice gpuDevice = RenderSystem.getDevice();
         int i = Mth.roundToward(SpriteContents.UBO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
         int j = i * this.mipLevelCount;
-        GpuSampler gpuSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true);
         List<TextureAtlasSprite> list = this.sprites.stream().filter(textureAtlasSprite -> !textureAtlasSprite.isAnimated()).toList();
         List<GpuTextureView[]> list2 = new ArrayList<>();
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(list.size() * j);
@@ -188,17 +190,17 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException {
-        String string = resourceLocation.toDebugFileName();
+    public void dumpContents(Identifier identifier, Path path) throws IOException {
+        String string = identifier.toDebugFileName();
         TextureUtil.writeAsPNG(path, string, this.getTexture(), this.maxMipLevel, i -> i);
         dumpSpriteNames(path, string, this.texturesByName);
     }
 
-    private static void dumpSpriteNames(Path path, String string, Map<ResourceLocation, TextureAtlasSprite> map) {
+    private static void dumpSpriteNames(Path path, String string, Map<Identifier, TextureAtlasSprite> map) {
         Path path2 = path.resolve(string + ".txt");
 
         try (Writer writer = Files.newBufferedWriter(path2)) {
-            for (Entry<ResourceLocation, TextureAtlasSprite> entry : map.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
+            for (Entry<Identifier, TextureAtlasSprite> entry : map.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
                 TextureAtlasSprite textureAtlasSprite = entry.getValue();
                 writer.write(
                     String.format(
@@ -244,8 +246,8 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
         this.cycleAnimationFrames();
     }
 
-    public TextureAtlasSprite getSprite(ResourceLocation resourceLocation) {
-        TextureAtlasSprite textureAtlasSprite = this.texturesByName.getOrDefault(resourceLocation, this.missingSprite);
+    public TextureAtlasSprite getSprite(Identifier identifier) {
+        TextureAtlasSprite textureAtlasSprite = this.texturesByName.getOrDefault(identifier, this.missingSprite);
         if (textureAtlasSprite == null) {
             throw new IllegalStateException("Tried to lookup sprite, but atlas is not initialized");
         } else {
@@ -283,7 +285,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
         }
     }
 
-    public ResourceLocation location() {
+    public Identifier location() {
         return this.location;
     }
 

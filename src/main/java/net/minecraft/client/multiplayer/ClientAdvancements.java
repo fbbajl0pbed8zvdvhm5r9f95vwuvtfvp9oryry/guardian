@@ -17,7 +17,7 @@ import net.minecraft.client.gui.components.toasts.AdvancementToast;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -45,7 +45,7 @@ public class ClientAdvancements {
         this.tree.remove(clientboundUpdateAdvancementsPacket.getRemoved());
         this.tree.addAll(clientboundUpdateAdvancementsPacket.getAdded());
 
-        for (Entry<ResourceLocation, AdvancementProgress> entry : clientboundUpdateAdvancementsPacket.getProgress().entrySet()) {
+        for (Entry<Identifier, AdvancementProgress> entry : clientboundUpdateAdvancementsPacket.getProgress().entrySet()) {
             AdvancementNode advancementNode = this.tree.get(entry.getKey());
             if (advancementNode != null) {
                 AdvancementProgress advancementProgress = entry.getValue();
@@ -103,8 +103,8 @@ public class ClientAdvancements {
         }
     }
 
-    public @Nullable AdvancementHolder get(ResourceLocation resourceLocation) {
-        AdvancementNode advancementNode = this.tree.get(resourceLocation);
+    public @Nullable AdvancementHolder get(Identifier identifier) {
+        AdvancementNode advancementNode = this.tree.get(identifier);
         return advancementNode != null ? advancementNode.holder() : null;
     }
 

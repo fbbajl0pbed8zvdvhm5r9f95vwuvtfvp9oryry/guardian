@@ -7,12 +7,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public record WaypointStyle(int nearDistance, int farDistance, List<ResourceLocation> sprites, List<ResourceLocation> spriteLocations) {
+public record WaypointStyle(int nearDistance, int farDistance, List<Identifier> sprites, List<Identifier> spriteLocations) {
     @VisibleForTesting
     public static final String ICON_LOCATION_PREFIX = "hud/locator_bar_dot/";
     public static final int DEFAULT_NEAR_DISTANCE = 128;
@@ -22,14 +22,14 @@ public record WaypointStyle(int nearDistance, int farDistance, List<ResourceLoca
             instance -> instance.group(
                     DISTANCE_CODEC.optionalFieldOf("near_distance", 128).forGetter(WaypointStyle::nearDistance),
                     DISTANCE_CODEC.optionalFieldOf("far_distance", 332).forGetter(WaypointStyle::farDistance),
-                    ExtraCodecs.nonEmptyList(ResourceLocation.CODEC.listOf()).fieldOf("sprites").forGetter(WaypointStyle::sprites)
+                    ExtraCodecs.nonEmptyList(Identifier.CODEC.listOf()).fieldOf("sprites").forGetter(WaypointStyle::sprites)
                 )
                 .apply(instance, WaypointStyle::new)
         )
         .validate(WaypointStyle::validate);
 
-    public WaypointStyle(int i, int j, List<ResourceLocation> list) {
-        this(i, j, list, list.stream().map(resourceLocation -> resourceLocation.withPrefix("hud/locator_bar_dot/")).toList());
+    public WaypointStyle(int i, int j, List<Identifier> list) {
+        this(i, j, list, list.stream().map(identifier -> identifier.withPrefix("hud/locator_bar_dot/")).toList());
     }
 
     @VisibleForTesting
@@ -45,7 +45,7 @@ public record WaypointStyle(int nearDistance, int farDistance, List<ResourceLoca
         }
     }
 
-    public ResourceLocation sprite(float f) {
+    public Identifier sprite(float f) {
         if (f < this.nearDistance) {
             return this.spriteLocations.getFirst();
         }

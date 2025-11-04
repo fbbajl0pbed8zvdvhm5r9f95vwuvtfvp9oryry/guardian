@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.PigVariant;
@@ -59,7 +59,7 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
         }
     }
 
-    public ResourceLocation getTextureLocation(PigRenderState pigRenderState) {
+    public Identifier getTextureLocation(PigRenderState pigRenderState) {
         return pigRenderState.variant == null ? MissingTextureAtlasSprite.getLocation() : pigRenderState.variant.modelAndTexture().asset().texturePath();
     }
 

@@ -7,7 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -45,7 +45,7 @@ public final class StructureStart {
         }
 
         Registry<Structure> registry = structurePieceSerializationContext.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-        Structure structure = registry.getValue(ResourceLocation.parse(string));
+        Structure structure = registry.getValue(Identifier.parse(string));
         if (structure == null) {
             LOGGER.error("Unknown stucture id: {}", string);
             return null;

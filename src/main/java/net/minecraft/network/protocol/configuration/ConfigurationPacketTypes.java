@@ -3,7 +3,7 @@ package net.minecraft.network.protocol.configuration;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ConfigurationPacketTypes {
     public static final PacketType<ClientboundCodeOfConductPacket> CLIENTBOUND_CODE_OF_CONDUCT = createClientbound("code_of_conduct");
@@ -17,11 +17,11 @@ public class ConfigurationPacketTypes {
     public static final PacketType<ServerboundSelectKnownPacks> SERVERBOUND_SELECT_KNOWN_PACKS = createServerbound("select_known_packs");
 
     private static <T extends Packet<ClientConfigurationPacketListener>> PacketType<T> createClientbound(String string) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(string));
+        return new PacketType<>(PacketFlow.CLIENTBOUND, Identifier.withDefaultNamespace(string));
     }
 
     private static <T extends Packet<ServerConfigurationPacketListener>> PacketType<T> createServerbound(String string) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(string));
+        return new PacketType<>(PacketFlow.SERVERBOUND, Identifier.withDefaultNamespace(string));
     }
 }
 

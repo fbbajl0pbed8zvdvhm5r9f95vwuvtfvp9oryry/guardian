@@ -11,19 +11,19 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import org.slf4j.Logger;
 
 public record PiecesContainer(List<StructurePiece> pieces) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation JIGSAW_RENAME = ResourceLocation.withDefaultNamespace("jigsaw");
-    private static final Map<ResourceLocation, ResourceLocation> RENAMES = ImmutableMap.<ResourceLocation, ResourceLocation>builder()
-        .put(ResourceLocation.withDefaultNamespace("nvi"), JIGSAW_RENAME)
-        .put(ResourceLocation.withDefaultNamespace("pcp"), JIGSAW_RENAME)
-        .put(ResourceLocation.withDefaultNamespace("bastionremnant"), JIGSAW_RENAME)
-        .put(ResourceLocation.withDefaultNamespace("runtime"), JIGSAW_RENAME)
+    private static final Identifier JIGSAW_RENAME = Identifier.withDefaultNamespace("jigsaw");
+    private static final Map<Identifier, Identifier> RENAMES = ImmutableMap.<Identifier, Identifier>builder()
+        .put(Identifier.withDefaultNamespace("nvi"), JIGSAW_RENAME)
+        .put(Identifier.withDefaultNamespace("pcp"), JIGSAW_RENAME)
+        .put(Identifier.withDefaultNamespace("bastionremnant"), JIGSAW_RENAME)
+        .put(Identifier.withDefaultNamespace("runtime"), JIGSAW_RENAME)
         .build();
 
     public PiecesContainer(final List<StructurePiece> pieces) {
@@ -60,17 +60,17 @@ public record PiecesContainer(List<StructurePiece> pieces) {
         for (int i = 0; i < listTag.size(); i++) {
             CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
             String string = compoundTag.getStringOr("id", "").toLowerCase(Locale.ROOT);
-            ResourceLocation resourceLocation = ResourceLocation.parse(string);
-            ResourceLocation resourceLocation2 = RENAMES.getOrDefault(resourceLocation, resourceLocation);
-            StructurePieceType structurePieceType = BuiltInRegistries.STRUCTURE_PIECE.getValue(resourceLocation2);
+            Identifier identifier = Identifier.parse(string);
+            Identifier identifier2 = RENAMES.getOrDefault(identifier, identifier);
+            StructurePieceType structurePieceType = BuiltInRegistries.STRUCTURE_PIECE.getValue(identifier2);
             if (structurePieceType == null) {
-                LOGGER.error("Unknown structure piece id: {}", resourceLocation2);
+                LOGGER.error("Unknown structure piece id: {}", identifier2);
             } else {
                 try {
                     StructurePiece structurePiece = structurePieceType.load(structurePieceSerializationContext, compoundTag);
                     list.add(structurePiece);
                 } catch (Exception exception) {
-                    LOGGER.error("Exception loading structure piece with id {}", resourceLocation2, exception);
+                    LOGGER.error("Exception loading structure piece with id {}", identifier2, exception);
                 }
             }
         }

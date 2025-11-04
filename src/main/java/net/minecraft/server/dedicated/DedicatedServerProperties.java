@@ -23,9 +23,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.jsonrpc.security.SecurityConfig;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
@@ -136,7 +136,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.worldOptions = new WorldOptions(l, bl, false);
         this.worldDimensionData = new DedicatedServerProperties.WorldDimensionData(
             this.get("generator-settings", stringx -> GsonHelper.parse(!stringx.isEmpty() ? stringx : "{}"), new JsonObject()),
-            this.get("level-type", stringx -> stringx.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.location().toString())
+            this.get("level-type", stringx -> stringx.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.identifier().toString())
         );
         this.serverResourcePackInfo = getServerPackInfo(
             this.get("resource-pack-id", ""),
@@ -254,12 +254,12 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
             Holder.Reference<WorldPreset> reference = holderLookup.get(WorldPresets.NORMAL)
                 .or(() -> holderLookup.listElements().findAny())
                 .orElseThrow(() -> new IllegalStateException("Invalid datapack contents: can't find default preset"));
-            Holder<WorldPreset> holder = Optional.ofNullable(ResourceLocation.tryParse(this.levelType))
-                .map(resourceLocation -> ResourceKey.create(Registries.WORLD_PRESET, resourceLocation))
+            Holder<WorldPreset> holder = Optional.ofNullable(Identifier.tryParse(this.levelType))
+                .map(identifier -> ResourceKey.create(Registries.WORLD_PRESET, identifier))
                 .or(() -> Optional.ofNullable(LEGACY_PRESET_NAMES.get(this.levelType)))
                 .flatMap(holderLookup::get)
                 .orElseGet(() -> {
-                    DedicatedServerProperties.LOGGER.warn("Failed to parse level-type {}, defaulting to {}", this.levelType, reference.key().location());
+                    DedicatedServerProperties.LOGGER.warn("Failed to parse level-type {}, defaulting to {}", this.levelType, reference.key().identifier());
                     return reference;
                 });
             WorldDimensions worldDimensions = holder.value().createWorldDimensions();

@@ -21,6 +21,7 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
@@ -28,8 +29,9 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     private static final int FOOTER_HEIGHT = 53;
     private static final Component SEARCH_HINT = Component.translatable("gui.language.search").withStyle(EditBox.SEARCH_HINT_STYLE);
     private static final int SEARCH_BOX_HEIGHT = 15;
-    private LanguageSelectScreen.LanguageSelectionList languageSelectionList;
     final LanguageManager languageManager;
+    private LanguageSelectScreen.@Nullable LanguageSelectionList languageSelectionList;
+    private @Nullable EditBox search;
 
     public LanguageSelectScreen(Screen screen, Options options, LanguageManager languageManager) {
         super(screen, options, Component.translatable("options.language.title"));
@@ -42,11 +44,23 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(new StringWidget(this.title, this.font));
-        EditBox editBox = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
-        editBox.setHint(SEARCH_HINT);
-        editBox.setResponder(string -> this.languageSelectionList.filterEntries(string));
-        this.setInitialFocus(editBox);
+        this.search = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
+        this.search.setHint(SEARCH_HINT);
+        this.search.setResponder(string -> {
+            if (this.languageSelectionList != null) {
+                this.languageSelectionList.filterEntries(string);
+            }
+        });
         this.layout.setHeaderHeight((int)(12.0 + 9.0 + 15.0));
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.search != null) {
+            this.setInitialFocus(this.search);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     @Override
@@ -73,12 +87,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     @Override
     protected void repositionElements() {
         super.repositionElements();
-        this.languageSelectionList.updateSize(this.width, this.layout);
+        if (this.languageSelectionList != null) {
+            this.languageSelectionList.updateSize(this.width, this.layout);
+        }
     }
 
     void onDone() {
-        LanguageSelectScreen.LanguageSelectionList.Entry entry = this.languageSelectionList.getSelected();
-        if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
+        if (this.languageSelectionList != null
+            && this.languageSelectionList.getSelected() instanceof LanguageSelectScreen.LanguageSelectionList.Entry entry
+            && !entry.code.equals(this.languageManager.getSelected())) {
             this.languageManager.setSelected(entry.code);
             this.options.languageCode = entry.code;
             this.minecraft.reloadResourcePacks();

@@ -12,13 +12,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -40,22 +40,22 @@ public class SinglePoolElement extends StructurePoolElement {
             StructureTemplate.JigsawBlockInfo::selectionPriority
         )
         .reversed();
-    private static final Codec<Either<ResourceLocation, StructureTemplate>> TEMPLATE_CODEC = Codec.of(
-        SinglePoolElement::encodeTemplate, ResourceLocation.CODEC.map(Either::left)
+    private static final Codec<Either<Identifier, StructureTemplate>> TEMPLATE_CODEC = Codec.of(
+        SinglePoolElement::encodeTemplate, Identifier.CODEC.map(Either::left)
     );
     public static final MapCodec<SinglePoolElement> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec())
             .apply(instance, SinglePoolElement::new)
     );
-    protected final Either<ResourceLocation, StructureTemplate> template;
+    protected final Either<Identifier, StructureTemplate> template;
     protected final Holder<StructureProcessorList> processors;
     protected final Optional<LiquidSettings> overrideLiquidSettings;
 
-    private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> either, DynamicOps<T> dynamicOps, T object) {
-        Optional<ResourceLocation> optional = either.left();
+    private static <T> DataResult<T> encodeTemplate(Either<Identifier, StructureTemplate> either, DynamicOps<T> dynamicOps, T object) {
+        Optional<Identifier> optional = either.left();
         return optional.isEmpty()
             ? DataResult.error(() -> "Can not serialize a runtime pool element")
-            : ResourceLocation.CODEC.encode(optional.get(), dynamicOps, object);
+            : Identifier.CODEC.encode(optional.get(), dynamicOps, object);
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Holder<StructureProcessorList>> processorsCodec() {
@@ -66,12 +66,12 @@ public class SinglePoolElement extends StructurePoolElement {
         return LiquidSettings.CODEC.optionalFieldOf("override_liquid_settings").forGetter(singlePoolElement -> singlePoolElement.overrideLiquidSettings);
     }
 
-    protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Either<ResourceLocation, StructureTemplate>> templateCodec() {
+    protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Either<Identifier, StructureTemplate>> templateCodec() {
         return TEMPLATE_CODEC.fieldOf("location").forGetter(singlePoolElement -> singlePoolElement.template);
     }
 
     protected SinglePoolElement(
-        Either<ResourceLocation, StructureTemplate> either,
+        Either<Identifier, StructureTemplate> either,
         Holder<StructureProcessorList> holder,
         StructureTemplatePool.Projection projection,
         Optional<LiquidSettings> optional
@@ -193,7 +193,7 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     @VisibleForTesting
-    public ResourceLocation getTemplateLocation() {
+    public Identifier getTemplateLocation() {
         return this.template.orThrow();
     }
 }

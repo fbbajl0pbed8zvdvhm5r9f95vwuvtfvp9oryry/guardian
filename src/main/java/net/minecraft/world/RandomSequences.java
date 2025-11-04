@@ -6,7 +6,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
@@ -19,7 +19,7 @@ public class RandomSequences extends SavedData {
                 Codec.INT.fieldOf("salt").forGetter(RandomSequences::salt),
                 Codec.BOOL.optionalFieldOf("include_world_seed", true).forGetter(RandomSequences::includeWorldSeed),
                 Codec.BOOL.optionalFieldOf("include_sequence_id", true).forGetter(RandomSequences::includeSequenceId),
-                Codec.unboundedMap(ResourceLocation.CODEC, RandomSequence.CODEC).fieldOf("sequences").forGetter(randomSequences -> randomSequences.sequences)
+                Codec.unboundedMap(Identifier.CODEC, RandomSequence.CODEC).fieldOf("sequences").forGetter(randomSequences -> randomSequences.sequences)
             )
             .apply(instance, RandomSequences::new)
     );
@@ -29,33 +29,33 @@ public class RandomSequences extends SavedData {
     private int salt;
     private boolean includeWorldSeed = true;
     private boolean includeSequenceId = true;
-    private final Map<ResourceLocation, RandomSequence> sequences = new Object2ObjectOpenHashMap<>();
+    private final Map<Identifier, RandomSequence> sequences = new Object2ObjectOpenHashMap<>();
 
     public RandomSequences() {
     }
 
-    private RandomSequences(int i, boolean bl, boolean bl2, Map<ResourceLocation, RandomSequence> map) {
+    private RandomSequences(int i, boolean bl, boolean bl2, Map<Identifier, RandomSequence> map) {
         this.salt = i;
         this.includeWorldSeed = bl;
         this.includeSequenceId = bl2;
         this.sequences.putAll(map);
     }
 
-    public RandomSource get(ResourceLocation resourceLocation, long l) {
-        RandomSource randomSource = this.sequences.computeIfAbsent(resourceLocation, resourceLocationx -> this.createSequence(resourceLocationx, l)).random();
+    public RandomSource get(Identifier identifier, long l) {
+        RandomSource randomSource = this.sequences.computeIfAbsent(identifier, identifierx -> this.createSequence(identifierx, l)).random();
         return new RandomSequences.DirtyMarkingRandomSource(randomSource);
     }
 
-    private RandomSequence createSequence(ResourceLocation resourceLocation, long l) {
-        return this.createSequence(resourceLocation, l, this.salt, this.includeWorldSeed, this.includeSequenceId);
+    private RandomSequence createSequence(Identifier identifier, long l) {
+        return this.createSequence(identifier, l, this.salt, this.includeWorldSeed, this.includeSequenceId);
     }
 
-    private RandomSequence createSequence(ResourceLocation resourceLocation, long l, int i, boolean bl, boolean bl2) {
+    private RandomSequence createSequence(Identifier identifier, long l, int i, boolean bl, boolean bl2) {
         long m = (bl ? l : 0L) ^ i;
-        return new RandomSequence(m, bl2 ? Optional.of(resourceLocation) : Optional.empty());
+        return new RandomSequence(m, bl2 ? Optional.of(identifier) : Optional.empty());
     }
 
-    public void forAllSequences(BiConsumer<ResourceLocation, RandomSequence> biConsumer) {
+    public void forAllSequences(BiConsumer<Identifier, RandomSequence> biConsumer) {
         this.sequences.forEach(biConsumer);
     }
 
@@ -71,12 +71,12 @@ public class RandomSequences extends SavedData {
         return i;
     }
 
-    public void reset(ResourceLocation resourceLocation, long l) {
-        this.sequences.put(resourceLocation, this.createSequence(resourceLocation, l));
+    public void reset(Identifier identifier, long l) {
+        this.sequences.put(identifier, this.createSequence(identifier, l));
     }
 
-    public void reset(ResourceLocation resourceLocation, long l, int i, boolean bl, boolean bl2) {
-        this.sequences.put(resourceLocation, this.createSequence(resourceLocation, l, i, bl, bl2));
+    public void reset(Identifier identifier, long l, int i, boolean bl, boolean bl2) {
+        this.sequences.put(identifier, this.createSequence(identifier, l, i, bl, bl2));
     }
 
     private int salt() {

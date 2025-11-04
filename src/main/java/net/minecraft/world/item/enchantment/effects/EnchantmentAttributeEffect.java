@@ -4,7 +4,7 @@ import com.google.common.collect.HashMultimap;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
@@ -16,11 +16,11 @@ import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.phys.Vec3;
 
-public record EnchantmentAttributeEffect(ResourceLocation id, Holder<Attribute> attribute, LevelBasedValue amount, AttributeModifier.Operation operation)
+public record EnchantmentAttributeEffect(Identifier id, Holder<Attribute> attribute, LevelBasedValue amount, AttributeModifier.Operation operation)
     implements EnchantmentLocationBasedEffect {
     public static final MapCodec<EnchantmentAttributeEffect> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(EnchantmentAttributeEffect::id),
+                Identifier.CODEC.fieldOf("id").forGetter(EnchantmentAttributeEffect::id),
                 Attribute.CODEC.fieldOf("attribute").forGetter(EnchantmentAttributeEffect::attribute),
                 LevelBasedValue.CODEC.fieldOf("amount").forGetter(EnchantmentAttributeEffect::amount),
                 AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(EnchantmentAttributeEffect::operation)
@@ -28,7 +28,7 @@ public record EnchantmentAttributeEffect(ResourceLocation id, Holder<Attribute> 
             .apply(instance, EnchantmentAttributeEffect::new)
     );
 
-    private ResourceLocation idForSlot(StringRepresentable stringRepresentable) {
+    private Identifier idForSlot(StringRepresentable stringRepresentable) {
         return this.id.withSuffix("/" + stringRepresentable.getSerializedName());
     }
 

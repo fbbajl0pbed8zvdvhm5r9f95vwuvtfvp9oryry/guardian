@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -37,16 +37,16 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         StructurePieceType structurePieceType,
         int i,
         StructureTemplateManager structureTemplateManager,
-        ResourceLocation resourceLocation,
+        Identifier identifier,
         String string,
         StructurePlaceSettings structurePlaceSettings,
         BlockPos blockPos
     ) {
-        super(structurePieceType, i, structureTemplateManager.getOrCreate(resourceLocation).getBoundingBox(structurePlaceSettings, blockPos));
+        super(structurePieceType, i, structureTemplateManager.getOrCreate(identifier).getBoundingBox(structurePlaceSettings, blockPos));
         this.setOrientation(Direction.NORTH);
         this.templateName = string;
         this.templatePosition = blockPos;
-        this.template = structureTemplateManager.getOrCreate(resourceLocation);
+        this.template = structureTemplateManager.getOrCreate(identifier);
         this.placeSettings = structurePlaceSettings;
     }
 
@@ -54,20 +54,20 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         StructurePieceType structurePieceType,
         CompoundTag compoundTag,
         StructureTemplateManager structureTemplateManager,
-        Function<ResourceLocation, StructurePlaceSettings> function
+        Function<Identifier, StructurePlaceSettings> function
     ) {
         super(structurePieceType, compoundTag);
         this.setOrientation(Direction.NORTH);
         this.templateName = compoundTag.getStringOr("Template", "");
         this.templatePosition = new BlockPos(compoundTag.getIntOr("TPX", 0), compoundTag.getIntOr("TPY", 0), compoundTag.getIntOr("TPZ", 0));
-        ResourceLocation resourceLocation = this.makeTemplateLocation();
-        this.template = structureTemplateManager.getOrCreate(resourceLocation);
-        this.placeSettings = function.apply(resourceLocation);
+        Identifier identifier = this.makeTemplateLocation();
+        this.template = structureTemplateManager.getOrCreate(identifier);
+        this.placeSettings = function.apply(identifier);
         this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
     }
 
-    protected ResourceLocation makeTemplateLocation() {
-        return ResourceLocation.parse(this.templateName);
+    protected Identifier makeTemplateLocation() {
+        return Identifier.parse(this.templateName);
     }
 
     @Override
